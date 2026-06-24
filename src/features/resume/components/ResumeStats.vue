@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import StatsGrid from "./StatsGrid.vue";
 import Timeline from "./Timeline.vue";
+import SkillsTimeline from "./SkillsTimeline.vue";
 
 const pageRef = ref<HTMLElement | null>(null);
 </script>
@@ -26,6 +27,7 @@ const pageRef = ref<HTMLElement | null>(null);
         </a>
       </div>
 
+      <SkillsTimeline />
       <Timeline />
     </div>
   </div>

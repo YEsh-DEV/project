@@ -9,7 +9,6 @@ import { t } from "../../../i18n/utils/translate";
 import { isFeatureEnabled } from "../../../utils/features";
 import ScrollStack from "../../../components/ScrollStack.vue";
 import ScrollStackItem from "../../../components/ScrollStackItem.vue";
-import LogoLoop, { type LogoItem } from "../../../components/LogoLoop.vue";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -31,16 +30,6 @@ const loadPreviews = async () => {
 watch(locale, loadPreviews);
 
 onMounted(loadPreviews);
-
-const dummyLogos: LogoItem[] = [
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg", title: "Vue 3" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg", title: "React" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg", title: "Node.js" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg", title: "TypeScript" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg", title: "Python" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg", title: "AWS" },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg", title: "Figma" }
-];
 </script>
 
 <template>
@@ -61,18 +50,6 @@ const dummyLogos: LogoItem[] = [
           <PreviewCard />
         </ScrollStackItem>
       </ScrollStack>
-    </div>
-
-    <!-- Partner / Stack Logos at the end -->
-    <div class="projects-logos">
-      <LogoLoop 
-        :logos="dummyLogos" 
-        :speed="100" 
-        :gap="80" 
-        :logoHeight="36"
-        fadeOut 
-        scaleOnHover 
-      />
     </div>
   </div>
 </template>
@@ -176,16 +153,6 @@ const dummyLogos: LogoItem[] = [
     @include mixins.mq("lg") {
       grid-column: 3 / span 8;
     }
-  }
-
-  &-logos {
-    width: 100%;
-    margin-top: var(--space-xl);
-    padding: var(--space-md) 0;
-    
-    // Add border top/bottom or just spacing depending on preference
-    border-top: 1px solid var(--color-beige-300);
-    border-bottom: 1px solid var(--color-beige-300);
   }
 }
 </style>

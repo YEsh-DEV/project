@@ -52,22 +52,33 @@ const getScrollData = () => {
   };
 };
 
+// --- Cache layout properties to avoid thrashing ---
+const cardTopsRef = ref<number[]>([]);
+const endElementTopRef = ref<number>(0);
+
 const getElementOffset = (element: HTMLElement) => {
   const rect = element.getBoundingClientRect();
   return rect.top + window.scrollY;
 };
 
-const updateCardTransforms = () => {
+const cacheLayout = () => {
   if (!cardsRef.value.length || !scrollerRef.value) return;
+  
+  const endElement = scrollerRef.value.querySelector('.scroll-stack-end') as HTMLElement;
+  endElementTopRef.value = endElement ? getElementOffset(endElement) : 0;
+  
+  cardTopsRef.value = cardsRef.value.map(({ wrapper }) => getElementOffset(wrapper));
+};
+
+const updateCardTransforms = () => {
+  if (!cardsRef.value.length || !scrollerRef.value || cardTopsRef.value.length === 0) return;
 
   const { scrollTop, containerHeight } = getScrollData();
   const stackPositionPx = parsePercentage(props.stackPosition, containerHeight);
   const scaleEndPositionPx = parsePercentage(props.scaleEndPosition, containerHeight);
 
-  const endElement = scrollerRef.value.querySelector('.scroll-stack-end') as HTMLElement;
-  const endElementTop = endElement ? getElementOffset(endElement) : 0;
-
-  const firstCardTop = getElementOffset(cardsRef.value[0].wrapper);
+  const endElementTop = endElementTopRef.value;
+  const firstCardTop = cardTopsRef.value[0];
   const stackPinStart = firstCardTop - stackPositionPx;
   const stackPinEnd = endElementTop - containerHeight / 2;
   const stackProgress = calculateProgress(scrollTop, stackPinStart, stackPinEnd);
@@ -78,8 +89,8 @@ const updateCardTransforms = () => {
   const globalShiftUp = stackProgress * (maxGlobalShift * 1.5);
 
   cardsRef.value.forEach(({ card, wrapper }, i) => {
-    // We use the wrapper to get the offset so that translateY on the card doesn't skew the math
-    const cardTop = getElementOffset(wrapper);
+    // Use cached wrapper offset
+    const cardTop = cardTopsRef.value[i];
     const triggerStart = cardTop - stackPositionPx - props.itemStackDistance * i;
     const triggerEnd = cardTop - scaleEndPositionPx;
     const pinStart = cardTop - stackPositionPx - props.itemStackDistance * i;
@@ -94,7 +105,7 @@ const updateCardTransforms = () => {
     if (props.blurAmount) {
       let topCardIndex = 0;
       for (let j = 0; j < cardsRef.value.length; j++) {
-        const jCardTop = getElementOffset(cardsRef.value[j].wrapper);
+        const jCardTop = cardTopsRef.value[j];
         const jTriggerStart = jCardTop - stackPositionPx - props.itemStackDistance * j;
         if (scrollTop >= jTriggerStart) {
           topCardIndex = j;
@@ -178,6 +189,8 @@ const initCards = () => {
     // @ts-ignore
     card.style.webkitPerspective = '1000px';
   });
+
+  cacheLayout();
 };
 
 onMounted(() => {
@@ -189,6 +202,8 @@ onMounted(() => {
     });
     observer.observe(scrollerRef.value, { childList: true, subtree: true });
   }
+  
+  window.addEventListener('resize', cacheLayout);
 
   gsap.ticker.add(updateCardTransforms);
 });
@@ -197,6 +212,7 @@ onBeforeUnmount(() => {
   if (observer) {
     observer.disconnect();
   }
+  window.removeEventListener('resize', cacheLayout);
   gsap.ticker.remove(updateCardTransforms);
   cardsRef.value = [];
   lastTransformsRef.value.clear();

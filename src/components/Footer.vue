@@ -41,65 +41,14 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
       <div class="footer-top">
         <Social v-if="withSocial" />
         <div class="footer-top-links">
-          <div class="footer-top-links-legal">
-            <Clickable renderAs="div">
-              <Link
-                :href="locale === 'de' ? '/de/privacy' : '/privacy'"
-                class="footer-link"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("privacy") }}</Link
-              >
-            </Clickable>
-            <Clickable renderAs="div">
-              <Link
-                :href="locale === 'de' ? '/de/legal' : '/legal'"
-                class="footer-link children-unclickable"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("legal") }}</Link
-              >
-            </Clickable>
+          <div class="footer-top-links-thank-you">
+            <p class="thank-you-text">Thank you for visiting</p>
+            <p class="signature-text">Yeshwanth</p>
           </div>
         </div>
       </div>
       <div class="footer-credits">
-        <div v-if="showAttribution" class="footer-credits-built">
-          <p>
-            {{ t("original-concept-by") }}
-          </p>
-          <Clickable renderAs="div">
-            <Link
-              href="https://github.com/YEsh-DEV"
-              class="footer-link children-unclickable"
-              external
-              target="_blank"
-              data-cursor="circle-white"
-              data-hoversound="hover"
-              >Atmakuri Yeshwanth</Link
-            >
-          </Clickable>
-        </div>
-        <div class="footer-credits-music">
-          <p>
-            {{ t("music-produced-by") }}
-          </p>
-          <Clickable renderAs="div">
-            <Link
-              href="https://soundcloud.com/hmsurf"
-              class="footer-link children-unclickable"
-              external
-              data-cursor="circle-white"
-              data-hoversound="hover"
-              >HM Surf</Link
-            >
-          </Clickable>
-        </div>
-        <p>© {{ new Date().getFullYear() }} Atmakuri Yeshwanth</p>
+        <!-- Credits and Copyright removed -->
       </div>
     </div>
   </footer>
@@ -158,15 +107,33 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
       align-items: center;
       gap: var(--space-md);
 
-      &-legal {
+      &-thank-you {
         display: flex;
-        flex-direction: row;
-        gap: var(--space-md);
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: var(--space-xs);
+        
+        .thank-you-text {
+          font-family: "Urbanist", sans-serif;
+          font-weight: 400;
+          font-size: var(--font-size-md);
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+
+        .signature-text {
+          font-family: "Dancing Script", cursive;
+          font-size: 64px;
+          line-height: 1;
+          color: var(--color-text-400);
+          transform: rotate(-4deg);
+          margin-top: 10px;
+        }
       }
 
       @include mixins.mq("md") {
         gap: var(--space-lg);
-        flex-direction: row;
         position: relative;
         margin-left: auto;
       }
