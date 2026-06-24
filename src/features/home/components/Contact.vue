@@ -65,14 +65,14 @@ onUnmounted(() => {
   &-title {
     font-weight: 900;
     letter-spacing: 0.02em;
-    font-size: var(--font-size-title-md);
+    font-size: var(--font-size-title-sm);
 
     @include mixins.mq("sm") {
-      font-size: var(--font-size-title-lg);
+      font-size: var(--font-size-title-md);
     }
 
     @include mixins.mq("xl") {
-      font-size: var(--font-size-title-xl);
+      font-size: var(--font-size-title-lg);
     }
   }
 }

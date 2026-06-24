@@ -35,7 +35,10 @@
 
   <style>
     /* Critical Preloader CSS to prevent FOUC */
-    body { margin: 0; }
+    body {
+      margin: 0;
+    }
+
     .preloader {
       position: fixed;
       z-index: 100;
@@ -43,34 +46,39 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background-color: #dfd1bc; /* var(--color-beige-400) */
+      background-color: #dfd1bc;
+      /* var(--color-beige-400) */
       display: flex;
       justify-content: center;
       align-items: center;
       transition: opacity 0.3s ease-in-out;
       opacity: 1;
     }
+
     .preloader-content {
       position: relative;
-      width: 240px;
-      height: 240px;
+      width: 200px;
+      height: 200px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
+
     .preloader-logo {
-      width: 100px;
+      width: 130px;
       height: auto;
       position: absolute;
       z-index: 2;
       transition: transform 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
     }
+
     .circular-text {
       position: absolute;
-      width: 240px;
-      height: 240px;
+      width: 180px;
+      height: 180px;
       border-radius: 50%;
-      color: #2d2a24; /* var(--color-text-400) */
+      color: #2d2a24;
+      /* var(--color-text-400) */
       font-family: "Urbanist", system-ui, -apple-system, sans-serif;
       font-weight: 900;
       text-align: center;
@@ -80,9 +88,11 @@
       transition: animation-duration 0.3s ease;
       z-index: 1;
     }
+
     .circular-text:hover {
       animation-duration: 4s;
     }
+
     .circular-text span {
       position: absolute;
       display: inline-block;
@@ -92,17 +102,26 @@
       bottom: 0;
       font-size: 18px;
     }
+
     @keyframes spin {
-      from { transform: rotate(0deg) scale(1); }
-      to { transform: rotate(360deg) scale(1); }
+      from {
+        transform: rotate(0deg) scale(1);
+      }
+
+      to {
+        transform: rotate(360deg) scale(1);
+      }
     }
+
     .preloader-hidden {
       opacity: 0;
       pointer-events: none !important;
     }
+
     .preloader-hidden * {
       pointer-events: none !important;
     }
+
     .preloader-hidden .preloader-content {
       transform: scale(0.8);
       opacity: 0;
@@ -120,7 +139,7 @@
     </div>
   </div>
   <script>
-    (function() {
+    (function () {
       const text = "* YESHWANTH * PORTFOLIO * AI ENGINEER ";
       const letters = Array.from(text);
       const container = document.getElementById('circular-text');
@@ -131,7 +150,7 @@
           const x = factor * i;
           const y = factor * i;
           const transform = `rotateZ(${rotationDeg}deg) translate3d(${x}px, ${y}px, 0)`;
-          
+
           const span = document.createElement('span');
           span.style.transform = transform;
           span.style.webkitTransform = transform;

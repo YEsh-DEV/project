@@ -114,6 +114,7 @@ watchEffect((onInvalidate) => {
     color: #ffffff; /* Brightened text color */
     font-family: "ProFontWindows";
     text-transform: uppercase;
+    line-height: 1;
 
     &-size {
       &-sm {

@@ -126,7 +126,7 @@ onUnmounted(() => {
     <!-- We stack all texts absolutely, and animate the wrapper's width -->
     <span class="text-rotate-wrapper" aria-hidden="true" ref="mainContainer">
       <!-- Invisible dummy to enforce height -->
-      <span style="visibility: hidden; pointer-events: none; opacity: 0;">{{ texts[0] }}</span>
+      <span style="visibility: hidden; pointer-events: none; opacity: 0; white-space: nowrap;">{{ texts[0] }}</span>
       
       <template v-for="(words, index) in elementsList" :key="index">
         <span 

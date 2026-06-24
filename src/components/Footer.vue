@@ -47,9 +47,6 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
           </div>
         </div>
       </div>
-      <div class="footer-credits">
-        <!-- Credits and Copyright removed -->
-      </div>
     </div>
   </footer>
 </template>
@@ -92,26 +89,25 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
     display: flex;
     flex-direction: column;
     width: 100%;
-    justify-content: space-between;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     gap: var(--space-xl);
 
     @include mixins.mq("md") {
-      gap: var(--space-md);
-      flex-direction: row;
+      gap: var(--space-xl);
     }
 
     &-links {
       display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: var(--space-md);
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: var(--space-md);
 
       &-thank-you {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        text-align: center;
+        align-items: flex-start;
+        text-align: left;
         gap: var(--space-xs);
         
         .thank-you-text {
@@ -129,13 +125,8 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
           color: var(--color-text-400);
           transform: rotate(-4deg);
           margin-top: 10px;
+          margin-left: 20px;
         }
-      }
-
-      @include mixins.mq("md") {
-        gap: var(--space-lg);
-        position: relative;
-        margin-left: auto;
       }
     }
   }
