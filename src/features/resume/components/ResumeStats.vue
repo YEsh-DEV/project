@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import StatsGrid from "./StatsGrid.vue";
+import Timeline from "./Timeline.vue";
+
+const pageRef = ref<HTMLElement | null>(null);
+</script>
+
+<template>
+  <div class="resume-page" ref="pageRef">
+    <div class="resume-container">
+      <StatsGrid />
+      
+      <div class="resume-download-section">
+        <div class="resume-download-content">
+          <h2 class="resume-download-title">Want a copy of my resume?</h2>
+          <p class="resume-download-subtitle">A single-page overview of my experience, education, and skills.</p>
+        </div>
+        <a href="/Yeshwanth_Resume.pdf" download="Yeshwanth_Resume.pdf" class="resume-download-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Resume
+        </a>
+      </div>
+
+      <Timeline />
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.resume-page {
+  width: 100%;
+  color: #fff;
+}
+
+.resume-container {
+  width: var(--breakpoint-xxxl);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.resume-download-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+  background-color: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: var(--space-md) var(--space-lg);
+  
+  @include mixins.mq("md") {
+    flex-direction: row;
+  }
+}
+
+.resume-download-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resume-download-title {
+  font-family: "ProFontWindows", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  margin: 0;
+  color: #fff;
+}
+
+.resume-download-subtitle {
+  font-size: 14px;
+  color: #aaa;
+  margin: 0;
+}
+
+.resume-download-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "ProFontWindows", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 30px;
+  background-color: var(--color-beige-600);
+  color: var(--color-background-400);
+  transition: opacity 0.3s;
+  white-space: nowrap;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+</style>
