@@ -22,6 +22,10 @@ onUnmounted(() => {
     <div class="contact-content">
       <h2 class="contact-title" v-html="t('lets-work-together')"></h2>
       <Social variant="background" />
+      <div class="contact-thank-you">
+        <p class="thank-you-text">Thank you for visiting</p>
+        <p class="signature-text">Yeshwanth</p>
+      </div>
     </div>
   </div>
 </template>
@@ -73,6 +77,34 @@ onUnmounted(() => {
 
     @include mixins.mq("xl") {
       font-size: var(--font-size-title-lg);
+    }
+  }
+
+  &-thank-you {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: var(--space-md);
+    
+    @include mixins.mq("md") {
+      padding-top: var(--space-lg);
+    }
+
+    .thank-you-text {
+      font-family: "Urbanist", sans-serif;
+      font-weight: 400;
+      font-size: var(--font-size-lg);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .signature-text {
+      font-family: "Dancing Script", cursive;
+      font-size: 80px;
+      line-height: 1;
+      transform: rotate(-4deg);
+      margin-top: 10px;
+      margin-left: 20px;
     }
   }
 }

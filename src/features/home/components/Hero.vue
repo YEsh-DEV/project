@@ -13,7 +13,9 @@ import WritingName from "./WritingName.vue";
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
           <WritingName :show="!preloaderVisible" />
-          <Banner class="hero-banner" :texts="['AI Engineer', 'ML Engineer', 'Data Scientist', 'Software Engineer', 'System Architect']" v-if="!preloaderVisible" animated />
+          <Transition name="fade-banner" appear>
+            <Banner class="hero-banner" :texts="['AI Engineer', 'ML Engineer', 'Data Scientist', 'Software Engineer', 'System Architect']" v-if="!preloaderVisible" animated />
+          </Transition>
         </div>
       </div>
     </div>
@@ -119,5 +121,13 @@ import WritingName from "./WritingName.vue";
       transform: rotate(-5deg) translate(0, 80%);
     }
   }
+}
+
+.fade-banner-enter-active {
+  transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+  transition-delay: 1s;
+}
+.fade-banner-enter-from {
+  opacity: 0 !important;
 }
 </style>

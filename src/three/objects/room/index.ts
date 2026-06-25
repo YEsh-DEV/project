@@ -99,8 +99,8 @@ const tick = () => {
 const destroy = () => {
   gsap.ticker.remove(tick);
   shadow.destroy();
-  //group.clear();
-  //objects = null;
+  group.clear();
+  objects = null;
   desktops.destroy();
   mouse.destroy();
   penguin.destroy();

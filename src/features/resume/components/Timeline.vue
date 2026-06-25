@@ -1,24 +1,11 @@
 <script setup lang="ts">
-const education = [
-  {
-    id: 1,
-    title: "B.Tech in Computer Science and Engineering",
-    organization: "SRM University, Amaravati",
-    date: "2024 – Present",
-    description: "Specialization in AI & ML. Exploring deep learning, agentic AI, and scalable backend engineering.",
-    score: "9.08 CGPA"
-  },
-  {
-    id: 2,
-    title: "Higher Secondary (CBSE)",
-    organization: "Delhi Public School, Berhampur",
-    date: "2022",
-    description: "Completed higher secondary education with a focus on science and mathematics.",
-    score: "74%"
-  }
-];
+import { ref, onMounted, onUnmounted } from 'vue';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const experience = [
+gsap.registerPlugin(ScrollTrigger);
+
+const journey = [
   {
     id: 1,
     title: "Simmy AI Developer",
@@ -46,29 +33,109 @@ const experience = [
     organization: "MSC Hack, Amaravati",
     date: "Jan 2025",
     description: "Participated in an inter-college hackathon, contributed front-end components and secured 4th place."
+  },
+  {
+    id: 5,
+    title: "B.Tech in Computer Science and Engineering",
+    organization: "SRM University, Amaravati",
+    date: "2024 – Present",
+    description: "Specialization in AI & ML. Exploring deep learning, agentic AI, and scalable backend engineering.",
+    grade: "9.08 CGPA"
+  },
+  {
+    id: 6,
+    title: "Higher Secondary (CBSE)",
+    organization: "Delhi Public School, Berhampur",
+    date: "2022",
+    description: "Completed higher secondary education with a focus on science and mathematics.",
+    grade: "74%"
   }
 ];
+
+const containerRef = ref<HTMLElement | null>(null);
+const svgPathRef = ref<SVGPathElement | null>(null);
+const itemsRef = ref<HTMLElement[]>([]);
+
+let ctx: gsap.Context | null = null;
+
+onMounted(() => {
+  if (!containerRef.value || !svgPathRef.value) return;
+
+  ctx = gsap.context(() => {
+    const path = svgPathRef.value!;
+    const length = path.getTotalLength();
+    
+    gsap.set(path, {
+      strokeDasharray: length,
+      strokeDashoffset: length,
+    });
+
+    gsap.set(itemsRef.value, { opacity: 0, y: 50 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: containerRef.value,
+        start: "top 70%",
+        end: "bottom 30%",
+        scrub: 1,
+      }
+    });
+
+    tl.to(path, {
+      strokeDashoffset: 0,
+      ease: "none",
+    });
+
+    itemsRef.value.forEach((item, index) => {
+      gsap.to(item, {
+        scrollTrigger: {
+          trigger: item,
+          start: "top 80%",
+          end: "top 60%",
+          scrub: false,
+          toggleActions: "play none none reverse"
+        },
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        ease: "power2.out"
+      });
+    });
+  }, containerRef.value);
+});
+
+onUnmounted(() => {
+  ctx?.revert();
+});
 </script>
 
 <template>
-  <div class="timeline-container">
-    
-    <!-- Education Section -->
+  <div class="timeline-container" ref="containerRef">
     <div class="timeline-section">
       <div class="section-header">
-        <div class="icon-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          </svg>
-        </div>
-        <h2>Education</h2>
+        <h2>My Journey</h2>
       </div>
 
       <div class="timeline">
-        <div class="timeline-line"></div>
+        <!-- SVG Wavy Background Line -->
+        <div class="timeline-wavy-line-container">
+          <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 1000" class="wavy-svg">
+            <!-- Background faint line -->
+            <path d="M50 0 C70 100 30 200 50 300 C70 400 30 500 50 600 C70 700 30 800 50 900 C70 950 50 1000 50 1000" 
+                  fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="4" stroke-linecap="round" />
+            <!-- Animated foreground line -->
+            <path ref="svgPathRef" d="M50 0 C70 100 30 200 50 300 C70 400 30 500 50 600 C70 700 30 800 50 900 C70 950 50 1000 50 1000" 
+                  fill="none" stroke="var(--color-beige-600)" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
         
-        <div v-for="(item, i) in education" :key="'edu-'+i" class="timeline-item" :class="i % 2 === 0 ? 'right' : 'left'">
+        <div 
+          v-for="(item, i) in journey" 
+          :key="item.id" 
+          class="timeline-item" 
+          :class="i % 2 === 0 ? 'right' : 'left'"
+          ref="itemsRef"
+        >
           <div class="timeline-dot">
             <div class="dot-inner"></div>
           </div>
@@ -77,41 +144,13 @@ const experience = [
               <h3 class="title">{{ item.title }}</h3>
               <span v-if="item.grade" class="grade">{{ item.grade }}</span>
             </div>
+            <p class="organization">{{ item.organization }}</p>
             <p class="date">{{ item.date }}</p>
             <p class="description">{{ item.description }}</p>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Experience Section -->
-    <div class="timeline-section">
-      <div class="section-header">
-        <div class="icon-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-          </svg>
-        </div>
-        <h2>Experience</h2>
-      </div>
-
-      <div class="timeline">
-        <div class="timeline-line"></div>
-        
-        <div v-for="(item, i) in experience" :key="'exp-'+i" class="timeline-item" :class="i % 2 === 0 ? 'right' : 'left'">
-          <div class="timeline-dot">
-            <div class="dot-inner"></div>
-          </div>
-          <div class="timeline-content">
-            <h3 class="title">{{ item.title }}</h3>
-            <p class="date">{{ item.date }}</p>
-            <p class="description">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </template>
 
@@ -121,6 +160,7 @@ const experience = [
   flex-direction: column;
   gap: 80px;
   padding-top: var(--space-xl);
+  overflow: hidden; /* Ensure wavy SVG doesn't break out */
 }
 
 .timeline-section {
@@ -135,18 +175,6 @@ const experience = [
   align-items: center;
   gap: 16px;
   margin-bottom: 40px;
-
-  .icon-circle {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background-color: #1a1a1a;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-beige-600);
-  }
 
   h2 {
     font-family: "ProFontWindows", sans-serif;
@@ -163,21 +191,26 @@ const experience = [
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 60px; /* Increased gap for visual flow with the wave */
+  padding-bottom: 40px;
 
-  /* The center vertical line */
-  .timeline-line {
+  .timeline-wavy-line-container {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 20px; /* Mobile left-aligned */
-    width: 2px;
-    background-color: rgba(255, 255, 255, 0.1);
-
+    width: 100px; /* Enough width for the wave */
+    transform: translateX(-50px);
+    z-index: 0;
+    
     @include mixins.mq("md") {
       left: 50%;
-      transform: translateX(-50%);
     }
+  }
+
+  .wavy-svg {
+    width: 100%;
+    height: 100%;
   }
 }
 
@@ -185,6 +218,7 @@ const experience = [
   position: relative;
   display: flex;
   width: 100%;
+  z-index: 1; /* Above SVG */
   
   @include mixins.mq("md") {
     justify-content: flex-end;
@@ -200,8 +234,8 @@ const experience = [
   left: 20px;
   top: 24px;
   transform: translate(-50%, -50%);
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background-color: #1a1a1a;
   border: 2px solid var(--color-beige-600);
@@ -211,8 +245,8 @@ const experience = [
   z-index: 2;
 
   .dot-inner {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     background-color: var(--color-beige-600);
     border-radius: 50%;
   }
@@ -234,53 +268,29 @@ const experience = [
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border-color: rgba(var(--color-beige-600-rgb), 0.3);
   }
 
   @include mixins.mq("md") {
-    width: calc(50% - 40px);
+    width: calc(50% - 50px); /* 50px spacing from center */
     margin-left: 0;
-
-    /* Draw horizontal line connector to center */
-    &::before {
-      content: '';
-      position: absolute;
-      top: 24px;
-      width: 40px;
-      height: 2px;
-      background-color: rgba(255, 255, 255, 0.1);
-    }
   }
 }
 
-/* Connectors for desktop */
-.timeline-item.right .timeline-content {
-  @include mixins.mq("md") {
-    &::before {
-      left: -40px;
-    }
-  }
-}
-
-.timeline-item.left .timeline-content {
-  @include mixins.mq("md") {
-    &::before {
-      right: -40px;
-    }
-  }
-}
+/* Horizontal connectors removed as they clash with wavy aesthetic, dot is enough */
 
 .content-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .title {
   font-family: "ProFontWindows", sans-serif;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: #fff;
   margin: 0;
@@ -288,18 +298,24 @@ const experience = [
 
 .grade {
   font-size: 11px;
-  color: #ddd;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--color-beige-600);
+  border: 1px solid rgba(223, 209, 188, 0.3);
   padding: 4px 8px;
   border-radius: 12px;
   white-space: nowrap;
 }
 
+.organization {
+  font-size: 14px;
+  color: #ddd;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
 .date {
   font-size: 12px;
-  color: var(--color-beige-600);
+  color: #888;
   margin: 0 0 16px 0;
-  font-weight: 600;
 }
 
 .description {

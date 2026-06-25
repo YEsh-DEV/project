@@ -29,9 +29,9 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
           </svg>
         </div>
         <p class="profile-text">
-          I am a <strong>Computer Science and Engineering</strong> student at SRM University AP, specializing in System Design, Backend Engineering, and AI Agent Infrastructure. I have hands-on experience building custom developer tooling (such as universal-dev-mcp) and high-concurrency real-time conferencing systems.
+          I am an <strong>AI/ML Engineer & Full-Stack Developer</strong> obsessed with building intelligent, scalable systems. From crafting Dockerized Voice AI platforms to architecting domain-specific RAG pipelines, I bridge the gap between cutting-edge AI research and production-ready applications.
           <br><br>
-          Beyond architecture and systems development, I am deeply committed to computer science fundamentals and maintain a daily practice of Data Structures & Algorithms, with 300+ problems solved on LeetCode in C++.
+          I specialize in blending complex backend logic with beautiful, high-performance web experiences using Python, TypeScript, and modern technologies. Beyond systems architecture, I am deeply committed to computer science fundamentals and algorithmic problem-solving.
         </p>
       </div>
     </div>

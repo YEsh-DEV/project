@@ -51,8 +51,33 @@ const tick = () => {
   }
 };
 
-const destroy = () => {
-  gsap.ticker.remove(tick);
+const reset = () => {
+  sceneWeights.hero = 1;
+  sceneWeights.about = 0;
+  sceneWeights["about-1"] = 0;
+  sceneWeights["about-2"] = 0;
+  sceneWeights.projects = 0;
+  sceneWeights.contact = 0;
+
+  sceneWeightsInOut.hero.in = 1;
+  sceneWeightsInOut.hero.out = 0;
+
+  sceneWeightsInOut.about.in = 0;
+  sceneWeightsInOut.about.out = 0;
+
+  sceneWeightsInOut["about-1"].in = 0;
+  sceneWeightsInOut["about-1"].out = 0;
+
+  sceneWeightsInOut["about-2"].in = 0;
+  sceneWeightsInOut["about-2"].out = 0;
+
+  sceneWeightsInOut.contact.in = 0;
+  sceneWeightsInOut.contact.out = 0;
 };
 
-export const scenes = { init, destroy };
+const destroy = () => {
+  gsap.ticker.remove(tick);
+  reset();
+};
+
+export const scenes = { init, destroy, reset };

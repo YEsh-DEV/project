@@ -159,8 +159,13 @@ const tick = () => {
 };
 
 const destroy = () => {
-  //mesh = null;
-  //transform.clear();
+  mesh = null;
+  transform.clear();
+  waypointsPosition.set(0, 0, 0);
+  waypointsRotation.set(0, 0, 0);
+  tIdleIntensity.value = 0;
+  uniforms.uProgress.value = 0;
+  uniforms.uAmbientStrength.value = 0;
   face.destroy();
   gsap.ticker.remove(tick);
 };

@@ -84,7 +84,7 @@ const destroy = () => {
   aboutNumbers?.destroy();
   aboutNumbers = null;
   group.clear();
-  //objects = null;
+  objects = null;
 };
 
 export const lab = { init, destroy, group };

@@ -38,8 +38,8 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
           <ArrowRightLong class="footer-back-to-top-icon" />
         </ButtonRound>
       </div>
-      <div class="footer-top">
-        <Social v-if="withSocial" />
+      <div class="footer-top" v-if="withSocial">
+        <Social />
         <div class="footer-top-links">
           <div class="footer-top-links-thank-you">
             <p class="thank-you-text">Thank you for visiting</p>
@@ -89,26 +89,38 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
     display: flex;
     flex-direction: column;
     width: 100%;
-    justify-content: flex-start;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
     gap: var(--space-xl);
 
     @include mixins.mq("md") {
+      flex-direction: row;
+      align-items: flex-start;
       gap: var(--space-xl);
     }
 
     &-links {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       margin-top: var(--space-md);
+
+      @include mixins.mq("md") {
+        align-items: flex-end;
+        margin-top: 0;
+      }
 
       &-thank-you {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        text-align: left;
+        align-items: center;
+        text-align: center;
         gap: var(--space-xs);
+        
+        @include mixins.mq("md") {
+          align-items: flex-start;
+          text-align: left;
+        }
         
         .thank-you-text {
           font-family: "Urbanist", sans-serif;
