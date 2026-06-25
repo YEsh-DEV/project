@@ -192,7 +192,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 60px; /* Increased gap for visual flow with the wave */
-  padding-bottom: 40px;
+  padding-bottom: 0;
 
   .timeline-wavy-line-container {
     position: absolute;

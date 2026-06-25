@@ -43,7 +43,7 @@ onMounted(loadPreviews);
 <template>
   <Layout class="project-content">
     <ProjectHero :content="content" :projectId="projectId" />
-    <div class="project-content-components">
+    <div class="project-content-components" :class="{ 'project-content-components-streakon': projectId === 'streakon' }">
       <div
         v-for="(component, index) in content.components"
         :key="`${component.type}-${index}`"
@@ -55,9 +55,8 @@ onMounted(loadPreviews);
       <!-- Resume Stats content, specifically for the streakon project -->
       <ResumeStats v-if="projectId === 'streakon'" />
     </div>
-    <div class="grid project-content-next-project-grid">
+    <div v-if="nextProject" class="grid project-content-next-project-grid">
       <Link
-        v-if="nextProject"
         :to="`/project/${nextProject.slug}`"
         replace
         class="project-content-next-project"
@@ -117,6 +116,12 @@ onMounted(loadPreviews);
 
     @include mixins.mq("md") {
       padding: 64px var(--space-outer);
+    }
+  }
+
+  &-components-streakon {
+    @include mixins.mq("md") {
+      padding-bottom: 24px;
     }
   }
 }

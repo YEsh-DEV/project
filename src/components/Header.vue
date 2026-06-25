@@ -95,10 +95,10 @@ const getInTouchClassNames = computed(() => {
       <!-- Logo removed -->
     </div>
     <div class="header-right">
-      <button @click="router.push('/project/streakon')" class="header-resume-btn" :class="{ 'header-resume-btn-dark': isDarkTheme }">
+      <button v-if="projectId !== 'streakon'" @click="router.push('/project/streakon')" class="header-resume-btn" :class="{ 'header-resume-btn-dark': isDarkTheme }">
         Resume & Stats
       </button>
-      <SoundsToggle class="header-sounds-toggle" :isDarkTheme="isDarkTheme" v-if="isFeatureEnabled('sounds')" />
+      <SoundsToggle class="header-sounds-toggle" :isDarkTheme="isDarkTheme" v-if="isFeatureEnabled('sounds') && projectId !== 'streakon'" />
     </div>
   </header>
 </template>
