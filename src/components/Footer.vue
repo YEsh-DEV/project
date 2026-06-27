@@ -5,6 +5,7 @@ import ButtonRound from "./ButtonRound.vue";
 import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
 import { social } from "../content/social";
+import { ref } from "vue";
 
 interface Props {
   withSocial?: boolean;
@@ -19,12 +20,53 @@ const { withSocial = true } = defineProps<Props>();
 
 const getLabel = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1);
+
+// Scramble animation state per link
+const scrambled = ref<Record<string, string>>({});
+const scrambleChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz@#$%&";
+
+let animFrames: Record<string, number> = {};
+
+const startScramble = (name: string, original: string) => {
+  if (animFrames[name]) cancelAnimationFrame(animFrames[name]);
+  const start = Date.now();
+  const duration = 380;
+
+  const animate = () => {
+    const elapsed = Date.now() - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const resolvedCount = Math.floor(progress * original.length);
+
+    scrambled.value[name] = original
+      .split("")
+      .map((char, i) => {
+        if (char === " ") return " ";
+        if (i < resolvedCount) return char;
+        return scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+      })
+      .join("");
+
+    if (progress < 1) {
+      animFrames[name] = requestAnimationFrame(animate);
+    } else {
+      scrambled.value[name] = original;
+    }
+  };
+
+  animFrames[name] = requestAnimationFrame(animate);
+};
+
+const stopScramble = (name: string, original: string) => {
+  if (animFrames[name]) cancelAnimationFrame(animFrames[name]);
+  scrambled.value[name] = original;
+};
 </script>
 
 <template>
   <footer class="footer">
     <NotchSection class="footer-notch" />
     <div class="footer-content">
+
       <!-- Back to top button -->
       <div
         class="footer-back-to-top"
@@ -39,8 +81,9 @@ const getLabel = (name: string) =>
         </ButtonRound>
       </div>
 
-      <!-- Main footer row: connect links left, thank-you right -->
+      <!-- 3-column footer row -->
       <div class="footer-top" v-if="withSocial">
+
         <!-- LEFT: Connect links -->
         <div class="footer-connect">
           <p class="footer-connect-heading">CONNECT</p>
@@ -54,21 +97,44 @@ const getLabel = (name: string) =>
               class="footer-connect-link"
               data-cursor="circle-white"
               data-hoversound="hover"
+              @mouseenter="startScramble(item.name, getLabel(item.name))"
+              @mouseleave="stopScramble(item.name, getLabel(item.name))"
             >
-              <span class="footer-connect-link-name">{{ getLabel(item.name) }}</span>
-              <svg class="footer-connect-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
+              <span class="footer-connect-link-name">
+                {{ scrambled[item.name] ?? getLabel(item.name) }}
+              </span>
+              <svg class="footer-connect-link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </Link>
           </nav>
         </div>
 
-        <!-- RIGHT: Thank you signature -->
+        <!-- CENTRE: Thank you signature -->
         <div class="footer-thank-you">
           <p class="footer-thank-you-text">Thank you for visiting</p>
           <p class="footer-signature">Yeshwanth</p>
         </div>
+
+        <!-- RIGHT: Open to work -->
+        <div class="footer-otw">
+          <div class="footer-otw-badge">
+            <span class="footer-otw-dot"></span>
+            <span class="footer-otw-label">Open to Work</span>
+          </div>
+          <p class="footer-otw-desc">
+            Available for full-time roles &amp;<br />freelance collaborations.
+          </p>
+          <a
+            href="mailto:yeshwanthsai347@gmail.com"
+            class="footer-otw-cta"
+            data-cursor="circle-white"
+          >
+            Let's talk →
+          </a>
+        </div>
+
       </div>
     </div>
   </footer>
@@ -90,6 +156,7 @@ const getLabel = (name: string) =>
     width: 100%;
     max-width: var(--breakpoint-xxxl);
     padding: calc(var(--space-outer) + var(--space-sm)) var(--space-outer);
+    padding-bottom: var(--space-xxl);
     position: relative;
   }
 
@@ -108,7 +175,7 @@ const getLabel = (name: string) =>
     }
   }
 
-  /* ── Main footer row ── */
+  /* ── 3-column row ── */
   &-top {
     width: 100%;
     display: flex;
@@ -124,89 +191,113 @@ const getLabel = (name: string) =>
     }
   }
 
-  /* ── LEFT: Connect ── */
+  /* ══════════════════════════════
+     LEFT: Connect
+  ══════════════════════════════ */
   &-connect {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
+    flex: 1;
+    min-width: 0;
 
     &-heading {
       font-family: "ProFontWindows", sans-serif;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.15em;
       color: var(--color-text-300, #888);
       text-transform: uppercase;
-      margin-bottom: var(--space-xs);
+      margin-bottom: var(--space-sm);
     }
 
     &-links {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 2px;
     }
 
     &-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       text-decoration: none;
       color: var(--color-text-400);
       font-family: "ProFontWindows", sans-serif;
-      font-size: var(--font-size-lg);
+      font-size: clamp(17px, 1.6vw, 21px);
       font-weight: 700;
+      line-height: 1.3;
       position: relative;
-      width: fit-content;
+      overflow: hidden;
+      padding: 2px 6px 2px 0;
+      width: fit-content; /* constrain block to text width only */
 
-      // Underline slide effect
-      &::after {
+      // Sliding highlight block behind the link on hover
+      &::before {
         content: "";
         position: absolute;
-        bottom: -2px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: currentColor;
-        transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        inset: 0;
+        background: var(--color-text-400);
+        transform: translateX(-101%);
+        transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+        z-index: 0;
+        border-radius: 3px;
       }
 
       &:hover {
-        &::after {
-          width: 100%;
+        color: var(--color-background-400);
+
+        &::before {
+          transform: translateX(0);
         }
 
         .footer-connect-link-arrow {
-          transform: translate(3px, -3px);
+          transform: translateX(4px); /* slides right → */
+          opacity: 1;
         }
       }
 
       &-name {
-        transition: opacity 0.2s;
+        position: relative;
+        z-index: 1;
+        font-variant-numeric: tabular-nums;
+        min-width: 6ch; // prevent layout shift during scramble
+        display: inline-block;
       }
 
       &-arrow {
-        transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        position: relative;
+        z-index: 1;
         flex-shrink: 0;
+        opacity: 0.4;
+        transition: transform 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                    opacity 0.2s;
+        /* Default: pointing right → */
+        transform: translateX(0);
       }
     }
   }
 
-  /* ── RIGHT: Thank you ── */
+  /* ══════════════════════════════
+     CENTRE: Thank you
+  ══════════════════════════════ */
   &-thank-you {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
 
     @include mixins.mq("md") {
-      align-items: flex-end;
-      text-align: right;
+      align-items: center;
+      text-align: center;
     }
 
     &-text {
       font-family: "Urbanist", sans-serif;
-      font-weight: 400;
-      font-size: var(--font-size-sm);
+      font-weight: 500;
+      font-size: 18px; /* Slightly larger text */
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--color-text-300, #888);
@@ -215,19 +306,126 @@ const getLabel = (name: string) =>
 
   &-signature {
     font-family: "Dancing Script", cursive;
-    font-size: 56px;
+    font-size: clamp(48px, 5vw, 72px);
     line-height: 1;
     color: var(--color-text-400);
     transform: rotate(-4deg);
     transform-origin: center;
-    margin-top: 4px;
-    margin-right: -4px;
+    margin-top: 6px;
+  }
+
+  /* ══════════════════════════════
+     RIGHT: Open to work
+  ══════════════════════════════ */
+  &-otw {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    flex: 1;
+    min-width: 0;
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
     @include mixins.mq("md") {
-      font-size: 72px;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+
+      .footer-otw-badge {
+        background: rgba(34, 197, 94, 0.18);
+        border-color: rgba(34, 197, 94, 0.6);
+        box-shadow: 0 0 16px rgba(34, 197, 94, 0.3);
+        transform: scale(1.04) rotate(1deg);
+      }
+
+      .footer-otw-dot {
+        animation: otw-pulse-fast 0.8s ease-in-out infinite;
+        background: #4ade80;
+      }
+      
+      .footer-otw-cta {
+        opacity: 0.8;
+      }
+    }
+
+    &-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: rgb(34, 197, 94);
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-family: "ProFontWindows", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      }
+    }
+
+    &:hover &-badge::after {
+      left: 150%;
+      transition: left 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    &-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgb(34, 197, 94);
+      display: inline-block;
+      flex-shrink: 0;
+      // Pulsing animation
+      animation: otw-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    &-label {
+      line-height: 1;
+    }
+
+    &-desc {
+      font-family: "Urbanist", sans-serif;
+      font-size: 17px; /* Increased font size */
+      line-height: 1.55;
+      color: var(--color-text-300, #888);
+    }
+
+    &-cta {
+      font-family: "ProFontWindows", sans-serif;
+      font-size: 17px; /* Increased font size */
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-400);
+      text-decoration: none;
+      border-bottom: 1.5px solid currentColor;
+      padding-bottom: 2px;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.55;
+      }
     }
   }
 
+  /* ── Notch ── */
   &-notch {
     position: absolute;
     top: 0;
@@ -235,6 +433,23 @@ const getLabel = (name: string) =>
     transform: translateY(-100%);
     color: var(--color-background-300, var(--color-beige-400));
     --icon-color: var(--color-background-300, var(--color-beige-400));
+  }
+}
+
+/* Pulse keyframes for OTW dot */
+@keyframes otw-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes otw-pulse-fast {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  50% {
+    transform: scale(1.35);
+    box-shadow: 0 0 10px 4px rgba(34, 197, 94, 0.5);
   }
 }
 </style>
