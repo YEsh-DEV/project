@@ -8,9 +8,9 @@ gsap.registerPlugin(ScrollTrigger);
 const journey = [
   {
     id: 1,
-    title: "Simmy AI Developer",
+    title: "Voice Agent and Rag Developer",
     organization: "Simmy AI",
-    date: "Jan 2026 – Present",
+    date: "Jan 2026 - Mar 2026",
     description: "Contributing to a Dockerized Voice AI platform (Python & FastAPI) with LightRAG-based RAG, LiveKit real-time audio, Testing agents, production-ready integrations on AWS."
   },
   {
@@ -30,7 +30,7 @@ const journey = [
   {
     id: 4,
     title: "Front-End Designer",
-    organization: "MSC Hack, Amaravati",
+    organization: "MSC, Amaravati",
     date: "Jan 2025",
     description: "Participated in an inter-college hackathon, contributed front-end components and secured 4th place."
   },
@@ -39,16 +39,21 @@ const journey = [
     title: "B.Tech in Computer Science and Engineering",
     organization: "SRM University, Amaravati",
     date: "2024 – Present",
-    description: "Specialization in AI & ML. Exploring deep learning, agentic AI, and scalable backend engineering.",
-    grade: "9.08 CGPA"
+    description: "Specialization in AI & ML. Exploring deep learning, agentic AI, and scalable backend engineering."
   },
   {
     id: 6,
     title: "Higher Secondary (CBSE)",
     organization: "Delhi Public School, Berhampur",
+    date: "2022 – 2024",
+    description: "Completed higher secondary education with a focus on science and mathematics."
+  },
+  {
+    id: 7,
+    title: "Secondary School Education (ICSE)",
+    organization: "De Paul School, Berhampur",
     date: "2022",
-    description: "Completed higher secondary education with a focus on science and mathematics.",
-    grade: "74%"
+    description: "Completed secondary education under the ICSE board. Active in school leadership and served as the Vice Captain of the school."
   }
 ];
 

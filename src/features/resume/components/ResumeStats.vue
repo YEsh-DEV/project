@@ -14,7 +14,7 @@ const pageRef = ref<HTMLElement | null>(null);
       
       <div class="resume-download-section">
         <div class="resume-download-content">
-          <h2 class="resume-download-title">Want a copy of my resume?</h2>
+          <h2 class="resume-download-title">Download my professional blueprint</h2>
           <p class="resume-download-subtitle">A single-page overview of my experience, education, and skills.</p>
         </div>
         <a href="/Yeshwanth_Resume.pdf" download="Yeshwanth_Resume.pdf" class="resume-download-btn">
