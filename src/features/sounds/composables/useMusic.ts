@@ -15,15 +15,9 @@ export const useMusic = () => {
   const { isTouch } = useAgent();
 
   const tickVolumes = () => {
-    // If not on home route, always use base volume
-    if (path.value !== "/") {
-      musicTracks.luci.volume(BASE_VOLUMES.luci);
-      musicTracks.about.volume(0);
-      return;
-    }
-
-    musicTracks.luci.volume(clamp(1 - sceneWeights.about, 0, 1) * BASE_VOLUMES.luci);
-    musicTracks.about.volume(clamp(sceneWeights.about * 1.25 - 0.25, 0, 1) * BASE_VOLUMES.about);
+    // Background music disabled - keep both tracks silent
+    musicTracks.luci.volume(0);
+    musicTracks.about.volume(0);
   };
 
   const tick = () => {
@@ -32,12 +26,11 @@ export const useMusic = () => {
     tickVolumes();
   };
 
-  const play = (trackId: MusicTrack) => {
-    if (!isFeatureEnabled("sounds") || isTouch.value) return;
-    const track = musicTracks[trackId];
-    if (!track || track.playing()) return;
-    track.load();
-    track.play();
+  // Background music (luci + ambient-pads) disabled.
+  // Keyboard, scroll, birds, gasp and snore sounds are unaffected
+  // because they are managed by separate composables (useHowler, useClickSounds, etc.)
+  const play = (_trackId: MusicTrack) => {
+    // intentionally disabled
   };
 
   watchEffect(() => {
