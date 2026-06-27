@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import Social from "./Social.vue";
 import Link from "./Link.vue";
-import Clickable from "./Clickable.vue";
 import NotchSection from "./NotchSection.vue";
-import { t } from "../i18n/utils/translate";
-import { locale } from "../i18n/store";
 import ButtonRound from "./ButtonRound.vue";
 import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
+import { social } from "../content/social";
 
 interface Props {
   withSocial?: boolean;
@@ -19,13 +16,16 @@ const handleBackToTop = () => {
 };
 
 const { withSocial = true } = defineProps<Props>();
-const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
+
+const getLabel = (name: string) =>
+  name.charAt(0).toUpperCase() + name.slice(1);
 </script>
 
 <template>
   <footer class="footer">
     <NotchSection class="footer-notch" />
     <div class="footer-content">
+      <!-- Back to top button -->
       <div
         class="footer-back-to-top"
         tabindex="0"
@@ -38,13 +38,36 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
           <ArrowRightLong class="footer-back-to-top-icon" />
         </ButtonRound>
       </div>
+
+      <!-- Main footer row: connect links left, thank-you right -->
       <div class="footer-top" v-if="withSocial">
-        <Social />
-        <div class="footer-top-links">
-          <div class="footer-top-links-thank-you">
-            <p class="thank-you-text">Thank you for visiting</p>
-            <p class="signature-text">Yeshwanth</p>
-          </div>
+        <!-- LEFT: Connect links -->
+        <div class="footer-connect">
+          <p class="footer-connect-heading">CONNECT</p>
+          <nav class="footer-connect-links">
+            <Link
+              v-for="item in social"
+              :key="item.name"
+              external
+              :href="item.url"
+              :aria-label="`Go to ${getLabel(item.name)}`"
+              class="footer-connect-link"
+              data-cursor="circle-white"
+              data-hoversound="hover"
+            >
+              <span class="footer-connect-link-name">{{ getLabel(item.name) }}</span>
+              <svg class="footer-connect-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </Link>
+          </nav>
+        </div>
+
+        <!-- RIGHT: Thank you signature -->
+        <div class="footer-thank-you">
+          <p class="footer-thank-you-text">Thank you for visiting</p>
+          <p class="footer-signature">Yeshwanth</p>
         </div>
       </div>
     </div>
@@ -65,7 +88,7 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
     align-items: center;
     gap: var(--space-xl);
     width: 100%;
-    max-width: calc(var(--breakpoint-xxxl));
+    max-width: var(--breakpoint-xxxl);
     padding: calc(var(--space-outer) + var(--space-sm)) var(--space-outer);
     position: relative;
   }
@@ -85,83 +108,123 @@ const showAttribution = import.meta.env.VITE_SHOW_ATTRIBUTION !== "false";
     }
   }
 
+  /* ── Main footer row ── */
   &-top {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    width: 100%;
-    justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-xl);
 
     @include mixins.mq("md") {
       flex-direction: row;
-      align-items: flex-start;
-      gap: var(--space-xl);
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+  }
+
+  /* ── LEFT: Connect ── */
+  &-connect {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    &-heading {
+      font-family: "ProFontWindows", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--color-text-300, #888);
+      text-transform: uppercase;
+      margin-bottom: var(--space-xs);
     }
 
     &-links {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      margin-top: var(--space-md);
+      gap: 6px;
+    }
 
-      @include mixins.mq("md") {
-        align-items: flex-end;
-        margin-top: 0;
+    &-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--color-text-400);
+      font-family: "ProFontWindows", sans-serif;
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      position: relative;
+      width: fit-content;
+
+      // Underline slide effect
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: currentColor;
+        transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
-      &-thank-you {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: var(--space-xs);
-        
-        @include mixins.mq("md") {
-          align-items: flex-start;
-          text-align: left;
-        }
-        
-        .thank-you-text {
-          font-family: "Urbanist", sans-serif;
-          font-weight: 400;
-          font-size: var(--font-size-md);
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
+      &:hover {
+        &::after {
+          width: 100%;
         }
 
-        .signature-text {
-          font-family: "Dancing Script", cursive;
-          font-size: 64px;
-          line-height: 1;
-          color: var(--color-text-400);
-          transform: rotate(-4deg);
-          margin-top: 10px;
-          margin-left: 20px;
+        .footer-connect-link-arrow {
+          transform: translate(3px, -3px);
         }
+      }
+
+      &-name {
+        transition: opacity 0.2s;
+      }
+
+      &-arrow {
+        transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        flex-shrink: 0;
       }
     }
   }
 
-  &-link {
-    font-weight: 700;
-  }
-
-  &-credits {
+  /* ── RIGHT: Thank you ── */
+  &-thank-you {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    width: 100%;
-    font-size: var(--font-size-sm);
-    text-align: center;
+    align-items: flex-start;
+    gap: 4px;
 
-    &-built,
-    &-music {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: var(--space-xxs);
+    @include mixins.mq("md") {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    &-text {
+      font-family: "Urbanist", sans-serif;
+      font-weight: 400;
+      font-size: var(--font-size-sm);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-300, #888);
+    }
+  }
+
+  &-signature {
+    font-family: "Dancing Script", cursive;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--color-text-400);
+    transform: rotate(-4deg);
+    transform-origin: center;
+    margin-top: 4px;
+    margin-right: -4px;
+
+    @include mixins.mq("md") {
+      font-size: 72px;
     }
   }
 
