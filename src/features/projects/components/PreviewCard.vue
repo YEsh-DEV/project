@@ -27,7 +27,7 @@ onMounted(async () => {
 
   const tl = gsap.timeline({
     scrollTrigger: {
-      trigger: wrapperRef.value,
+      trigger: wrapperRef.value.parentElement,
       start: "top bottom",
     },
   });
