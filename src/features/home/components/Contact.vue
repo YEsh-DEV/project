@@ -61,16 +61,18 @@ onUnmounted(() => {
   }
 
   &-title {
-    font-weight: 900;
+    font-family: 'Dancing Script', 'Brush Script MT', cursive;
+    font-weight: 700;
     letter-spacing: 0.02em;
-    font-size: var(--font-size-title-sm);
+    font-size: calc(var(--font-size-title-sm) * 1.3);
+    line-height: 1.2;
 
     @include mixins.mq("sm") {
-      font-size: var(--font-size-title-md);
+      font-size: calc(var(--font-size-title-md) * 1.3);
     }
 
     @include mixins.mq("xl") {
-      font-size: var(--font-size-title-lg);
+      font-size: calc(var(--font-size-title-lg) * 1.3);
     }
   }
 

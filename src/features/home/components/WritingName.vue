@@ -1,200 +1,195 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, watch, onBeforeUnmount } from 'vue';
 
-const props = defineProps<{
-  show: boolean;
-}>();
+const props = defineProps<{ show: boolean }>();
 
-const INK = '#282624';
-const INK2 = '#593322';
-
-// Use refs to get DOM elements
-const svgRef = ref<SVGElement | null>(null);
-const textRef = ref<SVGTextElement | null>(null);
-const dotRef = ref<SVGCircleElement | null>(null);
+// ─── Refs ─────────────────────────────────────────────────────────────
+const textRef     = ref<SVGTextElement | null>(null);
+const dotRef      = ref<SVGCircleElement | null>(null);
+const ringRef     = ref<SVGCircleElement | null>(null);
 const flourishRef = ref<SVGPathElement | null>(null);
-const ringRef = ref<SVGCircleElement | null>(null);
+const flourishSvg = ref<SVGElement | null>(null);
+const rafRef      = ref<number | null>(null);
+const startRef    = ref<number | null>(null);
 
-const rafRef = ref<number | null>(null);
-const syncRafRef = ref<number | null>(null);
-const startTimeRef = ref<number | null>(null);
-const totalLenRef = ref<number>(8000);
-const fontReadyRef = ref<boolean>(false);
-const DURATION_MS = 3000;
+// ─── Timing ───────────────────────────────────────────────────────────
+// 1100ms — snappier to sync perfectly with 3D model reveal
+const DURATION = 1100;
 
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// ─── Easing: snappy start, smooth flowing, gentle finish ──────────────
+function ease(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
-const startDrawing = () => {
+// ─── Main drawing animation ───────────────────────────────────────────
+function startAnim() {
   const textEl = textRef.value;
-  const dotEl = dotRef.value;
-  const svgEl = svgRef.value;
-  if (!textEl || !svgEl) return;
+  const dotEl  = dotRef.value;
+  const ringEl = ringRef.value;
+  if (!textEl) return;
 
-  const bbox = textEl.getBBox();
-  startTimeRef.value = performance.now();
+  // For SVG <text>, strokeDasharray must cover the FULL outline of all glyphs.
+  // The glyph outline perimeter ≈ computedTextLength × 7.5 for cursive fonts.
+  // We use a generous fixed value so it always covers — never guessing.
+  const DASH_LEN = 22000;
 
-  const tick = (now: number) => {
-    const elapsed = now - (startTimeRef.value || 0);
-    const raw = Math.min(elapsed / DURATION_MS, 1);
-    const eased = easeInOutCubic(raw);
+  // Pre-compute character extents for accurate dot tracking
+  // getExtentOfChar() is the correct API for <text> elements
+  type Extent = { x: number; y: number; width: number; height: number };
+  const extents: Extent[] = [];
+  const n = textEl.getNumberOfChars();
+  try {
+    for (let i = 0; i < n; i++) {
+      const r = textEl.getExtentOfChar(i);
+      extents.push({ x: r.x, y: r.y, width: r.width, height: r.height });
+    }
+  } catch (_) {}
 
-    // 1. Update stroke-dashoffset
-    const total = totalLenRef.value;
-    textEl.style.strokeDashoffset = `${total * (1 - eased)}`;
+  // Set initial hidden state
+  textEl.style.strokeDasharray  = `${DASH_LEN}`;
+  textEl.style.strokeDashoffset = `${DASH_LEN}`;
+  textEl.style.fillOpacity      = '0';
+  // Force reflow so the initial hidden state registers before RAF
+  textEl.getBoundingClientRect();
 
-    // 2. Move the ink-dot cursor
-    if (dotEl) {
-      const x = bbox.x + eased * bbox.width;
-      const y = bbox.y + bbox.height * 0.62 + Math.sin(eased * Math.PI * 6) * (bbox.height * 0.18);
+  startRef.value = performance.now();
 
-      try {
-        dotEl.setAttribute('cx', x.toString());
-        dotEl.setAttribute('cy', y.toString());
-        dotEl.style.opacity = raw < 0.97 ? '1' : '0';
-      } catch (_) {}
+  function tick(now: number) {
+    const t = Math.min((now - (startRef.value ?? now)) / DURATION, 1);
+    const e = ease(t);
+
+    // ── 1. Reveal the stroke — this IS the writing effect ──────────────
+    textEl!.style.strokeDashoffset = `${DASH_LEN * (1 - e)}`;
+
+    // ── 2. Dot follows the current writing position ─────────────────────
+    if (dotEl && extents.length > 0) {
+      // Map animation progress → which character is being written
+      const progress  = e * n;
+      const charIdx   = Math.min(Math.floor(progress), n - 1);
+      const charFrac  = progress - charIdx;
+      const ext       = extents[charIdx];
+
+      // X: left edge of char + fraction across its width
+      const dotX = ext.x + charFrac * ext.width;
+      // Y: sit at roughly the mid-height of the letter body (60% down from top)
+      const dotY = ext.y + ext.height * 0.6;
+
+      dotEl.setAttribute('cx', String(dotX));
+      dotEl.setAttribute('cy', String(dotY));
+      dotEl.style.opacity = t < 0.97 ? '1' : '0';
+
+      if (ringEl) {
+        ringEl.setAttribute('cx', String(dotX));
+        ringEl.setAttribute('cy', String(dotY));
+      }
     }
 
-    if (raw < 1) {
+    if (t < 1) {
       rafRef.value = requestAnimationFrame(tick);
     } else {
-      // 3. Stroke complete -> fade fill in
-      textEl.style.transition = 'fill-opacity 0.95s ease';
-      textEl.style.fillOpacity = '1';
+      // ── 3. Done — fade fill in beautifully ─────────────────────────────
+      textEl!.style.transition   = 'fill-opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+      textEl!.style.fillOpacity  = '1';
 
-      // 4. Draw flourish after a short pause
+      // ── 4. Draw flourish underline 120ms after pen lifts ───────────────
       setTimeout(() => {
-        const path = flourishRef.value;
-        if (!path) return;
-        const pLen = path.getTotalLength();
-        path.style.strokeDasharray = `${pLen}`;
-        path.style.strokeDashoffset = `${pLen}`;
-        path.getBoundingClientRect(); // force reflow
-        path.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1)';
-        path.style.strokeDashoffset = '0';
-        if (path.parentElement) {
-          path.parentElement.style.opacity = '1';
-          path.parentElement.style.transition = 'opacity 0.1s';
-        }
-      }, 220);
+        const fl = flourishRef.value;
+        const fs = flourishSvg.value;
+        if (!fl) return;
+        const len = fl.getTotalLength();
+        fl.style.strokeDasharray  = `${len}`;
+        fl.style.strokeDashoffset = `${len}`;
+        if (fs) { fs.style.opacity = '1'; }
+        fl.getBoundingClientRect();
+        fl.style.transition       = 'stroke-dashoffset 1.0s cubic-bezier(0.22, 1, 0.36, 1)';
+        fl.style.strokeDashoffset = '0';
+      }, 120);
     }
-  };
+  }
 
   rafRef.value = requestAnimationFrame(tick);
-};
+}
 
-onMounted(() => {
-  if (document.fonts) {
-    document.fonts
-      .load('700 120px "Dancing Script"')
-      .then(() => {
-        fontReadyRef.value = true;
-        const textEl = textRef.value;
-        if (textEl && textEl.isConnected) {
-          const len = textEl.getComputedTextLength();
-          totalLenRef.value = Math.max(len * 3.5, 4000);
-          textEl.style.strokeDasharray = `${totalLenRef.value}`;
-          textEl.style.strokeDashoffset = `${totalLenRef.value}`;
-        }
-      })
-      .catch(() => { fontReadyRef.value = true; });
-  } else {
-    fontReadyRef.value = true;
-  }
-  
-  const sync = () => {
-    if (dotRef.value && ringRef.value) {
-      ringRef.value.setAttribute('cx', dotRef.value.getAttribute('cx') || '0');
-      ringRef.value.setAttribute('cy', dotRef.value.getAttribute('cy') || '0');
-    }
-    syncRafRef.value = requestAnimationFrame(sync);
+// ─── Trigger: wait for font load, then start ──────────────────────────
+watch(() => props.show, (val) => {
+  if (!val) return;
+  const run = () => {
+    // Two RAFs: first lets Vue finish DOM update, second ensures paint
+    requestAnimationFrame(() => requestAnimationFrame(startAnim));
   };
-  sync();
-});
-
-const init = () => {
-  const textEl = textRef.value;
-  if (!textEl) return;
-  const len = textEl.getComputedTextLength();
-  totalLenRef.value = Math.max(len * 3.5, 4000);
-  textEl.style.strokeDasharray = `${totalLenRef.value}`;
-  textEl.style.strokeDashoffset = `${totalLenRef.value}`;
-  requestAnimationFrame(startDrawing);
-};
-
-watch(() => props.show, (newVal) => {
-  if (!newVal) return;
-  if (fontReadyRef.value) {
-    requestAnimationFrame(init);
+  if (document.fonts) {
+    document.fonts.load('700 120px "Dancing Script"').then(run).catch(run);
   } else {
-    if (document.fonts) {
-      document.fonts.load('700 120px "Dancing Script"').then(init).catch(init);
-    } else {
-      init();
-    }
+    run();
   }
 }, { immediate: true });
 
 onBeforeUnmount(() => {
   if (rafRef.value) cancelAnimationFrame(rafRef.value);
-  if (syncRafRef.value) cancelAnimationFrame(syncRafRef.value);
 });
 </script>
 
 <template>
   <div v-if="show" class="hn-wrap" aria-label="Yeshwanth">
+
     <svg
-      ref="svgRef"
       class="hn-svg"
-      viewBox="0 0 680 140"
+      viewBox="0 0 600 130"
       xmlns="http://www.w3.org/2000/svg"
       overflow="visible"
       aria-hidden="true"
     >
+      <!--
+        SVG <text> with Dancing Script renders the ACTUAL cursive glyphs.
+        stroke-dashoffset animation reveals them progressively — exactly like
+        someone writing. Fill is hidden during drawing then fades in after.
+      -->
       <text
         ref="textRef"
-        x="6"
-        y="108"
-        class="hn-text-path"
+        x="8"
+        y="100"
         :style="{
-          fontFamily: '&quot;Dancing Script&quot;, &quot;Brush Script MT&quot;, cursive',
-          fontWeight: 700,
-          fontSize: '120px',
-          fill: INK,
-          fillOpacity: 0,
-          stroke: INK,
-          strokeWidth: '1.4px',
+          fontFamily: '\'Dancing Script\', \'Brush Script MT\', cursive',
+          fontWeight: '700',
+          fontSize: '108px',
+          fill: '#1e1b18',
+          fillOpacity: '0',
+          stroke: '#1e1b18',
+          strokeWidth: '1.8px',
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
           paintOrder: 'stroke fill',
-          strokeDasharray: 8000,
-          strokeDashoffset: 8000,
+          strokeDasharray: '22000',
+          strokeDashoffset: '22000',
         }"
-      >
-        Yeshwanth
-      </text>
+      >Yeshwanth</text>
 
+      <!-- Ink dot — positioned by tick() at the writing tip -->
       <circle
         ref="dotRef"
-        r="4.5"
-        :fill="INK"
-        style="filter: drop-shadow(0 0 4px rgba(40,38,36,0.60)); transition: opacity 0.25s ease;"
+        r="5"
+        fill="#1e1b18"
+        class="hn-dot"
+        style="opacity: 0; filter: drop-shadow(0 0 5px rgba(30,27,24,0.6));"
       />
+
+      <!-- Expanding nib ring — follows dot via JS, not CSS position -->
       <circle
         ref="ringRef"
-        class="hn-dot-ring"
-        r="8"
+        r="5"
         fill="none"
-        :stroke="INK"
+        stroke="#1e1b18"
         stroke-width="1"
+        class="hn-ring"
         style="opacity: 0;"
       />
     </svg>
 
+    <!-- Signature underline flourish -->
     <svg
+      ref="flourishSvg"
       class="hn-flourish-svg"
-      viewBox="0 0 680 40"
+      viewBox="0 0 600 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       overflow="visible"
@@ -203,15 +198,15 @@ onBeforeUnmount(() => {
     >
       <path
         ref="flourishRef"
-        d="M 6 26 C 75 10, 155 36, 235 20 C 315 4,  395 30, 475 16 C 520 9,  555 26, 580 15 Q 600 8  608 12 Q 614 16 610 21"
-        :stroke="INK2"
-        stroke-width="1.85"
+        d="M 8 22 C 75 7, 165 32, 255 17 C 345 2, 425 28, 505 15 C 543 8, 566 20, 578 13 Q 591 6, 596 11 Q 601 15, 597 21 Q 593 27, 586 23"
+        stroke="#5a3320"
+        stroke-width="1.8"
         stroke-linecap="round"
         stroke-linejoin="round"
-        fill="none"
         style="stroke-dasharray: 9999; stroke-dashoffset: 9999;"
       />
     </svg>
+
   </div>
 </template>
 
@@ -219,44 +214,57 @@ onBeforeUnmount(() => {
 .hn-wrap {
   position: relative;
   display: block;
-  margin-bottom: 0.8rem;
   overflow: visible;
+  margin-bottom: 0.4rem;
 }
 
 .hn-svg {
   display: block;
   width: 100%;
-  max-width: 580px;
+  max-width: 560px;
   height: auto;
   overflow: visible;
+  filter: drop-shadow(0 5px 18px rgba(30, 27, 24, 0.14));
 }
 
-.hn-text-path {
-  paint-order: stroke fill;
+.hn-dot {
   pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
-.hn-dot-ring {
-  opacity: 0;
-  animation: hn-ring-pulse 0.9s ease-out infinite;
+/* Nib pulse ring — expands outward from the ink dot */
+.hn-ring {
+  pointer-events: none;
+  animation: hn-ring-pulse 1.0s ease-out infinite;
 }
 
 @keyframes hn-ring-pulse {
-  0%   { r: 6;  opacity: 0.55; }
-  100% { r: 14; opacity: 0; }
+  0%   { r: 5;  opacity: 0.5; }
+  100% { r: 18; opacity: 0;   }
 }
 
 .hn-flourish-svg {
   display: block;
   width: 100%;
-  max-width: 580px;
-  height: 32px;
+  max-width: 560px;
+  height: 28px;
   margin-top: -6px;
   overflow: visible;
+  filter: drop-shadow(0 3px 10px rgba(90, 51, 32, 0.13));
 }
 
-.hn-svg,
-.hn-flourish-svg {
-  filter: drop-shadow(0 8px 20px rgba(40, 38, 36, 0.10));
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .hn-svg,
+  .hn-flourish-svg {
+    max-width: 320px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hn-svg,
+  .hn-flourish-svg {
+    max-width: 620px;
+  }
 }
 </style>
