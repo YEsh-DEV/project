@@ -5,7 +5,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const journey = [
+interface JourneyItem {
+  id: number;
+  title: string;
+  organization: string;
+  date: string;
+  description: string;
+  grade?: string;
+}
+
+const journey: JourneyItem[] = [
   {
     id: 1,
     title: "Voice Agent and Rag Developer",
@@ -91,7 +100,7 @@ onMounted(() => {
       ease: "none",
     });
 
-    itemsRef.value.forEach((item, index) => {
+    itemsRef.value.forEach((item) => {
       gsap.to(item, {
         scrollTrigger: {
           trigger: item,

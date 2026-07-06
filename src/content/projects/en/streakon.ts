@@ -3,7 +3,7 @@ import type { ProjectContent } from "../../types";
 export default {
   title: "Resume & Stats",
   theme: "dark",
-  tags: ["Experience", "Education", "Skills"],
+  tags: ["experience", "education", "skills"],
   videoBorder: false,
   source: "",
   description:

@@ -78,7 +78,7 @@ const updateCardTransforms = () => {
   const scaleEndPositionPx = parsePercentage(props.scaleEndPosition, containerHeight);
 
   const endElementTop = endElementTopRef.value;
-  const firstCardTop = cardTopsRef.value[0];
+  const firstCardTop = cardTopsRef.value[0] ?? 0;
   const stackPinStart = firstCardTop - stackPositionPx;
   const stackPinEnd = endElementTop - containerHeight / 2;
   const stackProgress = calculateProgress(scrollTop, stackPinStart, stackPinEnd);
@@ -88,9 +88,9 @@ const updateCardTransforms = () => {
   // We add a little extra multiplier (e.g. 1.2) to give the bottom cards even more breathing room
   const globalShiftUp = stackProgress * (maxGlobalShift * 1.5);
 
-  cardsRef.value.forEach(({ card, wrapper }, i) => {
+  cardsRef.value.forEach(({ card }, i) => {
     // Use cached wrapper offset
-    const cardTop = cardTopsRef.value[i];
+    const cardTop = cardTopsRef.value[i] ?? 0;
     const triggerStart = cardTop - stackPositionPx - props.itemStackDistance * i;
     const triggerEnd = cardTop - scaleEndPositionPx;
     const pinStart = cardTop - stackPositionPx - props.itemStackDistance * i;
@@ -105,7 +105,7 @@ const updateCardTransforms = () => {
     if (props.blurAmount) {
       let topCardIndex = 0;
       for (let j = 0; j < cardsRef.value.length; j++) {
-        const jCardTop = cardTopsRef.value[j];
+        const jCardTop = cardTopsRef.value[j] ?? 0;
         const jTriggerStart = jCardTop - stackPositionPx - props.itemStackDistance * j;
         if (scrollTop >= jTriggerStart) {
           topCardIndex = j;
@@ -173,7 +173,7 @@ const initCards = () => {
   
   if (cards.length === 0) return;
 
-  cardsRef.value = cards.map((card, i) => ({ card, wrapper: wrappers[i] }));
+  cardsRef.value = cards.map((card, i) => ({ card, wrapper: wrappers[i] || card }));
 
   cards.forEach((card, i) => {
     if (i < cards.length - 1) {

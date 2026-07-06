@@ -91,6 +91,27 @@ const classes = computed(() => ["tag", `tag-variant-${props.variant}`]);
       background-color: #95630e;
       color: white;
     }
+
+    &-python,
+    &-langchain,
+    &-qdrant,
+    &-fastapi,
+    &-xgboost,
+    &-sqlite,
+    &-docker,
+    &-recharts,
+    &-pytorch,
+    &-chromadb,
+    &-networkx,
+    &-neo4j,
+    &-scikit-learn,
+    &-experience,
+    &-education,
+    &-skills {
+      color: var(--color-text-400);
+      border-color: var(--color-grayscale-400);
+      background-color: rgba(255, 255, 255, 0.03);
+    }
   }
 }
 </style>

@@ -12,7 +12,25 @@ export type TagVariant =
   | "kubernetes"
   | "postgresql"
   | "ogl"
-  | "glsl";
+  | "glsl"
+  // New tech tags
+  | "python"
+  | "langchain"
+  | "qdrant"
+  | "fastapi"
+  | "xgboost"
+  | "sqlite"
+  | "docker"
+  | "recharts"
+  | "pytorch"
+  | "chromadb"
+  | "networkx"
+  | "neo4j"
+  | "scikit-learn"
+  // Resume/Streakon specific tags
+  | "experience"
+  | "education"
+  | "skills";
 
 export const tagLabels = {
   three: "Three.js",
@@ -29,4 +47,22 @@ export const tagLabels = {
   postgresql: "PostgreSQL",
   ogl: "OGL.js",
   glsl: "GLSL",
+  // New tech tags
+  python: "Python",
+  langchain: "LangChain",
+  qdrant: "Qdrant",
+  fastapi: "FastAPI",
+  xgboost: "XGBoost",
+  sqlite: "SQLite",
+  docker: "Docker",
+  recharts: "Recharts",
+  pytorch: "PyTorch",
+  chromadb: "ChromaDB",
+  networkx: "NetworkX",
+  neo4j: "Neo4j",
+  "scikit-learn": "scikit-learn",
+  // Resume/Streakon specific tags
+  experience: "Experience",
+  education: "Education",
+  skills: "Skills",
 } as const satisfies Record<TagVariant, string>;

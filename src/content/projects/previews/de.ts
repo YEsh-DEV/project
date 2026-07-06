@@ -1,47 +1,30 @@
-import thumbnailCubeWar from "../../../assets/thumbnails/cubewar.webp";
-import thumbnailQuibbo from "../../../assets/thumbnails/quibbo.webp";
-//import thumbnailParticles from "../../../assets/thumbnails/particles.webp";
-import thumbnailPokedex from "../../../assets/thumbnails/pokedex.webp";
-import thumbnailSharkie from "../../../assets/thumbnails/sharkie.webp";
-import thumbnailStreakon from "../../../assets/thumbnails/streakon.webp";
+import thumbnailPlaceholder from "../../../assets/thumbnails/placeholder.png";
 
 import type { ProjectPreview } from "../../types";
 
 export default [
   {
     title: "Nexi",
-    slug: "streakon",
-    thumbnail: thumbnailStreakon,
+    slug: "nexi",
+    thumbnail: thumbnailPlaceholder,
     description: "RAG-based Voice Agent",
   },
   {
-    title: "Weather Podcast",
-    slug: "cubewar",
-    thumbnail: thumbnailCubeWar,
-    description: "Real-time weather application",
+    title: "Customer Churn Prediction",
+    slug: "churnpulse",
+    thumbnail: thumbnailPlaceholder,
+    description: "XGBoost Churn Predictive Platform",
   },
   {
-    title: "Hunger",
-    slug: "quibbo",
-    thumbnail: thumbnailQuibbo,
-    description: "Modern Food Platform",
+    title: "Temporal-Causal GraphRAG",
+    slug: "graphrag",
+    thumbnail: thumbnailPlaceholder,
+    description: "GraphRAG for APT Threat Prediction",
   },
   {
-    title: "NACC",
-    slug: "sharkie",
-    thumbnail: thumbnailSharkie,
-    description: "Tournament Predictions",
-  },
-  /**  {
-    title: "WebGL Partikel",
-    slug: "particles",
-    thumbnail: thumbnailParticles,
-    description: "Dynamische 3D Partikel",
-  }, */
-  {
-    title: "Churn Prediction",
-    slug: "pokedex",
-    thumbnail: thumbnailPokedex,
-    description: "Churn classification model",
+    title: "NCAA Tournament Prediction",
+    slug: "ncaa",
+    thumbnail: thumbnailPlaceholder,
+    description: "XGBoost Tournament Outcome Classifier",
   },
 ] as const satisfies ProjectPreview[];

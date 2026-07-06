@@ -1,11 +1,8 @@
 import { onMounted, onUnmounted, watchEffect } from "vue";
-import { path } from "../../../composables/useRouteObserver";
 import gsap from "gsap";
-import { BASE_VOLUMES, musicTracks } from "../definitions/music";
-import { sceneWeights } from "../../../animations/scenes";
+import { musicTracks } from "../definitions/music";
 import { sizes } from "../../../utils/sizes";
 import { howlerUnlocked, soundsEnabled } from "./useHowler";
-import { clamp } from "../../../utils/math";
 import { isFeatureEnabled } from "../../../utils/features";
 import { useAgent } from "../../../composables/useAgent";
 

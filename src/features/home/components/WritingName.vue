@@ -69,18 +69,20 @@ function startAnim() {
       const charFrac  = progress - charIdx;
       const ext       = extents[charIdx];
 
-      // X: left edge of char + fraction across its width
-      const dotX = ext.x + charFrac * ext.width;
-      // Y: sit at roughly the mid-height of the letter body (60% down from top)
-      const dotY = ext.y + ext.height * 0.6;
+      if (ext) {
+        // X: left edge of char + fraction across its width
+        const dotX = ext.x + charFrac * ext.width;
+        // Y: sit at roughly the mid-height of the letter body (60% down from top)
+        const dotY = ext.y + ext.height * 0.6;
 
-      dotEl.setAttribute('cx', String(dotX));
-      dotEl.setAttribute('cy', String(dotY));
-      dotEl.style.opacity = t < 0.97 ? '1' : '0';
+        dotEl.setAttribute('cx', String(dotX));
+        dotEl.setAttribute('cy', String(dotY));
+        dotEl.style.opacity = t < 0.97 ? '1' : '0';
 
-      if (ringEl) {
-        ringEl.setAttribute('cx', String(dotX));
-        ringEl.setAttribute('cy', String(dotY));
+        if (ringEl) {
+          ringEl.setAttribute('cx', String(dotX));
+          ringEl.setAttribute('cy', String(dotY));
+        }
       }
     }
 

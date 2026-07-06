@@ -132,6 +132,7 @@ onUnmounted(() => {
         <span 
           class="text-rotate-word-wrapper" 
           ref="textWrappers"
+          :data-index="index"
         >
           <span v-for="(wordObj, wordIndex) in words" :key="wordIndex" class="text-rotate-word" :class="splitLevelClassName">
             <span 
