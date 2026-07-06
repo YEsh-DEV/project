@@ -4,11 +4,8 @@ import { previews } from "../../../content/projects/previews";
 import { locale } from "../../../i18n/store";
 import PreviewCard from "../../projects/components/PreviewCard.vue";
 import NotchSection from "../../../components/NotchSection.vue";
-import Banner from "../../../components/Banner.vue";
 import { t } from "../../../i18n/utils/translate";
 import { isFeatureEnabled } from "../../../utils/features";
-import ScrollStack from "../../../components/ScrollStack.vue";
-import ScrollStackItem from "../../../components/ScrollStackItem.vue";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -42,14 +39,14 @@ onMounted(loadPreviews);
       </div>
     </div>
     <div class="grid">
-      <ScrollStack class="projects-stack">
-        <ScrollStackItem v-for="preview in loadedPreviews" :key="preview.title">
+      <div class="projects-grid">
+        <div v-for="preview in loadedPreviews" :key="preview.title" class="projects-grid-item">
           <PreviewCard :preview="preview" />
-        </ScrollStackItem>
-        <ScrollStackItem v-if="isFeatureEnabled('startProject')">
+        </div>
+        <div v-if="isFeatureEnabled('startProject')" class="projects-grid-item">
           <PreviewCard />
-        </ScrollStackItem>
-      </ScrollStack>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -139,19 +136,23 @@ onMounted(loadPreviews);
     }
   }
 
-  &-stack {
-    max-width: 100%;
-    flex: 1;
+  &-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
     grid-column: 1 / span 12;
     margin-top: var(--space-md);
     width: 100%;
 
     @include mixins.mq("md") {
+      grid-template-columns: repeat(2, 1fr);
       grid-column: 2 / span 10;
+      gap: var(--space-xl);
     }
 
     @include mixins.mq("lg") {
-      grid-column: 3 / span 8;
+      grid-column: 2 / span 10;
+      gap: var(--space-xl);
     }
   }
 }

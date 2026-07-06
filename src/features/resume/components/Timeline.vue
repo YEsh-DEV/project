@@ -81,7 +81,7 @@ onMounted(() => {
       scrollTrigger: {
         trigger: containerRef.value,
         start: "top 70%",
-        end: "bottom 30%",
+        end: "bottom 85%",
         scrub: 1,
       }
     });

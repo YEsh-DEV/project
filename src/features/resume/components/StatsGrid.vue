@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-
-// 52 weeks * 7 days for the GitHub heatmap mock
-const heatmapData = Array.from({ length: 52 * 7 }, () => {
-  const rand = Math.random();
-  if (rand > 0.8) return 4;
-  if (rand > 0.6) return 3;
-  if (rand > 0.4) return 2;
-  if (rand > 0.2) return 1;
-  return 0;
-});
+// LeetCode Stats from user profile
+const stats = {
+  total: 95,
+  problems: 3985,
+  easy: 40,
+  easyTotal: 953,
+  medium: 50,
+  mediumTotal: 2081,
+  hard: 5,
+  hardTotal: 951
+};
 </script>
 
 <template>
@@ -52,16 +52,17 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
         <div class="donut-container">
           <svg viewBox="0 0 100 100" class="donut-svg">
             <circle cx="50" cy="50" r="40" class="donut-bg" />
-            <!-- Hard (Red) -->
-            <circle cx="50" cy="50" r="40" class="donut-segment hard" stroke-dasharray="251.2" stroke-dashoffset="200" />
-            <!-- Medium (Yellow) -->
-            <circle cx="50" cy="50" r="40" class="donut-segment medium" stroke-dasharray="251.2" stroke-dashoffset="120" />
-            <!-- Easy (Green) -->
-            <circle cx="50" cy="50" r="40" class="donut-segment easy" stroke-dasharray="251.2" stroke-dashoffset="40" />
+            <!-- Easy segment (Green) - 40/95 (42.1%) -->
+            <circle cx="50" cy="50" r="40" class="donut-segment easy" stroke-dasharray="105.8 251.2" stroke-dashoffset="0" />
+            <!-- Medium segment (Yellow) - 50/95 (52.6%) -->
+            <circle cx="50" cy="50" r="40" class="donut-segment medium" stroke-dasharray="132.2 251.2" stroke-dashoffset="-105.8" />
+            <!-- Hard segment (Red) - 5/95 (5.3%) -->
+            <circle cx="50" cy="50" r="40" class="donut-segment hard" stroke-dasharray="13.2 251.2" stroke-dashoffset="-238.0" />
           </svg>
           <div class="donut-text">
-            <span class="donut-number">300+</span>
-            <span class="donut-label">SOLVED</span>
+            <span class="donut-number">{{ stats.total }}</span>
+            <span class="donut-slash">/{{ stats.problems }}</span>
+            <span class="donut-label">Solved</span>
           </div>
         </div>
         
@@ -69,17 +70,17 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
           <div class="legend-item">
             <span class="dot easy"></span>
             <span class="label">Easy</span>
-            <span class="value">105 <span>solved</span></span>
+            <span class="value">{{ stats.easy }}<span class="slash">/{{ stats.easyTotal }}</span></span>
           </div>
           <div class="legend-item">
             <span class="dot medium"></span>
             <span class="label">Medium</span>
-            <span class="value">145 <span>solved</span></span>
+            <span class="value">{{ stats.medium }}<span class="slash">/{{ stats.mediumTotal }}</span></span>
           </div>
           <div class="legend-item">
             <span class="dot hard"></span>
             <span class="label">Hard</span>
-            <span class="value">50 <span>solved</span></span>
+            <span class="value">{{ stats.hard }}<span class="slash">/{{ stats.hardTotal }}</span></span>
           </div>
         </div>
       </div>
@@ -89,63 +90,7 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
         <div class="tags">
           <span class="tag">DP</span>
           <span class="tag">Graphs</span>
-          <span class="tag">Streaming</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- GitHub Box -->
-    <div class="stats-card github-card">
-      <div class="github-header">
-        <div class="card-header">
-          <h3 class="card-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px; vertical-align:middle;">
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-            </svg>
-            GitHub Activity Calendar
-          </h3>
-          <p class="card-subtitle">@Yesh / contributions in the last 365 days</p>
-        </div>
-        
-        <div class="github-stats">
-          <div class="stat-box">
-            <span class="stat-value">720</span>
-            <span class="stat-label">CONTRIBUTIONS</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value">45 <span style="color:#d19a66;">🔥</span></span>
-            <span class="stat-label">MAX STREAK</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value">93.4%</span>
-            <span class="stat-label">COMMIT RATIO</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="heatmap-wrapper">
-        <div class="heatmap-grid">
-          <div v-for="(level, i) in heatmapData" :key="i" class="heatmap-cell" :class="`level-${level}`"></div>
-        </div>
-      </div>
-
-      <div class="heatmap-footer">
-        <span class="interactive-label">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:middle;">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="16" x2="12" y2="12"/>
-            <line x1="12" y1="8" x2="12.01" y2="8"/>
-          </svg>
-          INTERACTIVE COMMIT GRID
-        </span>
-        <div class="heatmap-legend">
-          <span>LESS</span>
-          <div class="heatmap-cell level-0"></div>
-          <div class="heatmap-cell level-1"></div>
-          <div class="heatmap-cell level-2"></div>
-          <div class="heatmap-cell level-3"></div>
-          <div class="heatmap-cell level-4"></div>
-          <span>MORE</span>
+          <span class="tag">Trees</span>
         </div>
       </div>
     </div>
@@ -182,12 +127,6 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
 .leetcode-card {
   @include mixins.mq("lg") {
     grid-column: 2 / 3;
-  }
-}
-
-.github-card {
-  @include mixins.mq("lg") {
-    grid-column: 1 / -1;
   }
 }
 
@@ -268,12 +207,13 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
 
 .donut-text {
   position: absolute;
-  top: 50%;
+  top: 52%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
   display: flex;
   flex-direction: column;
+  line-height: 1.1;
 }
 
 .donut-number {
@@ -283,10 +223,17 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
   color: #fff;
 }
 
+.donut-slash {
+  font-size: 11px;
+  color: #666;
+}
+
 .donut-label {
   font-size: 10px;
   color: #888;
   letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 2px;
 }
 
 .leetcode-legend {
@@ -321,11 +268,11 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
     color: #fff;
     font-weight: 600;
     
-    span {
+    .slash {
       color: #666;
       font-weight: 400;
       font-size: 12px;
-      margin-left: 4px;
+      margin-left: 2px;
     }
   }
 }
@@ -355,102 +302,5 @@ const heatmapData = Array.from({ length: 52 * 7 }, () => {
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 2px 8px;
   border-radius: 12px;
-}
-
-/* GitHub */
-.github-header {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  
-  @include mixins.mq("md") {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-}
-
-.github-stats {
-  display: flex;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
-  
-  @include mixins.mq("md") {
-    margin-bottom: 0;
-  }
-}
-
-.stat-box {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-family: "ProFontWindows", sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.stat-label {
-  font-size: 10px;
-  color: #888;
-  letter-spacing: 1px;
-}
-
-.heatmap-wrapper {
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-top: var(--space-md);
-  
-  /* hide scrollbar */
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.heatmap-grid {
-  display: grid;
-  grid-template-rows: repeat(7, 10px);
-  grid-template-columns: repeat(52, 10px);
-  gap: 3px;
-  width: max-content;
-}
-
-.heatmap-cell {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  
-  &.level-0 { background-color: #2d333b; }
-  &.level-1 { background-color: #0e4429; }
-  &.level-2 { background-color: #006d32; }
-  &.level-3 { background-color: #26a641; }
-  &.level-4 { background-color: #39d353; }
-}
-
-.heatmap-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: var(--space-md);
-}
-
-.interactive-label {
-  font-size: 10px;
-  color: #666;
-}
-
-.heatmap-legend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  color: #888;
-  
-  span {
-    margin: 0 4px;
-  }
 }
 </style>
