@@ -1,7 +1,7 @@
 import { resources } from "../../../utils/resources";
 import { scene } from "../../core/scene";
 import { Euler, Group, Mesh } from "three";
-import { getRoomMaterial } from "../../common/materials";
+import { getCarpetMaterial, getRoomMaterial } from "../../common/materials";
 import { sceneWeights } from "../../../animations/scenes";
 import gsap from "gsap";
 import { shadow } from "./shadow";
@@ -66,11 +66,12 @@ const initObjects = () => {
 
   Object.values(objects).forEach((object) => {
     if (!object) return;
-    const mat = getRoomMaterial();
+    const isCarpet = object.name === "carpet";
+    const mat = isCarpet ? getCarpetMaterial() : getRoomMaterial();
     object.material = mat;
     group.add(object);
 
-    if (object.name === "carpet") {
+    if (isCarpet) {
       object.renderOrder = -10;
       object.onBeforeRender = () => {
         mat.depthWrite = false;
