@@ -10,18 +10,18 @@ const pathRef = ref<SVGPathElement | null>(null);
 const arrowheadRef = ref<SVGPolylineElement | null>(null);
 
 const logos = [
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg", title: "Python", x: 90, y: 30 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg", title: "JavaScript", x: 80, y: 70 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg", title: "Node.js", x: 72, y: 25 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg", title: "C++", x: 65, y: 75 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg", title: "AWS", x: 58, y: 30 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg", title: "Next.js", x: 50, y: 70 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg", title: "PostgreSQL", x: 42, y: 25 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg", title: "MongoDB", x: 35, y: 75 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg", title: "Postman", x: 28, y: 30 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg", title: "Docker", x: 20, y: 70 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg", title: "Java", x: 12, y: 25 },
-  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg", title: "NestJS", x: 5, y: 75 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/python/python-original.svg", title: "Python", x: 90, y: 30 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/pytorch/pytorch-original.svg", title: "PyTorch", x: 80, y: 70 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/tensorflow/tensorflow-original.svg", title: "TensorFlow", x: 72, y: 25 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/scikitlearn/scikitlearn-original.svg", title: "scikit-learn", x: 65, y: 75 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/fastapi/fastapi-original.svg", title: "FastAPI", x: 58, y: 30 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/docker/docker-original.svg", title: "Docker", x: 50, y: 70 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-original-wordmark.svg", title: "AWS", x: 42, y: 25 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/postgresql/postgresql-original.svg", title: "PostgreSQL", x: 35, y: 75 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/neo4j/neo4j-original.svg", title: "Neo4j", x: 28, y: 30 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/react/react-original.svg", title: "React", x: 20, y: 70 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/cplusplus/cplusplus-original.svg", title: "C++", x: 12, y: 25 },
+  { src: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg", title: "Git", x: 5, y: 75 },
 ];
 
 let scrollTrigger: ScrollTrigger | null = null;
@@ -149,20 +149,25 @@ onBeforeUnmount(() => {
 
 .skill-icon {
   position: absolute;
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 10px;
-  backdrop-filter: blur(10px);
+  padding: 7px;
   cursor: pointer;
   transition: border-color 0.3s ease, background 0.3s ease;
   z-index: 10;
+
+  @include mixins.mq("sm") {
+    width: 48px;
+    height: 48px;
+    padding: 10px;
+  }
 
   img {
     width: 100%;
@@ -172,8 +177,8 @@ onBeforeUnmount(() => {
   }
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.1);
+    border-color: #ffffff;
+    background: #ffffff;
 
     .skill-tooltip {
       opacity: 1;
@@ -187,7 +192,7 @@ onBeforeUnmount(() => {
   top: -30px;
   left: 50%;
   transform: translate(-50%, 0);
-  background: var(--color-beige-400, #dfd1bc);
+  background: var(--color-beige-400, #d4dde6);
   color: var(--color-background-400, #111);
   padding: 4px 12px;
   border-radius: 20px;
