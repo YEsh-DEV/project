@@ -15,10 +15,10 @@ const handleLinkClick = (link: string) => {
 type ActiveLink = "about" | "projects" | "contact";
 const activeLink = ref<ActiveLink | null>(null);
 const sections: ActiveLink[] = ["about", "projects", "contact"];
-const ariaLabels = {
-  about: t("about"),
-  projects: t("projects"),
-  contact: t("contact"),
+const ariaLabels: Record<ActiveLink, () => string> = {
+  about: () => t("about"),
+  projects: () => t("work"),
+  contact: () => t("contact"),
 };
 
 const isMounted = ref(false);
@@ -82,11 +82,11 @@ onMounted(() => {
         ]"
         @click="handleLinkClick('#' + section)"
         :is-dark-theme="isDarkTheme"
-        :aria-label="ariaLabels[section]"
+        :aria-label="ariaLabels[section]()"
         data-sound="click"
         data-hoversound="hover"
       >
-        {{ t(section) }}
+        {{ ariaLabels[section]() }}
       </HeaderLink>
     </div>
   </div>
@@ -169,10 +169,9 @@ onMounted(() => {
     border: none;
     background: none;
     transition: color 0.1s ease-in-out;
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-xl);
     width: 128px;
     white-space: nowrap;
-    text-transform: uppercase;
 
     &-active {
       color: var(--color-white-400);
