@@ -5,7 +5,6 @@ import About from "./About.vue";
 //import AboutSections from "../features/about/Sections.vue";
 import Projects from "./Projects.vue";
 import Contact from "./Contact.vue";
-import Footer from "../../../components/Footer.vue";
 import { ref, onMounted, onUnmounted, watchEffect, computed, watch } from "vue";
 import { three } from "../../../three";
 import { animations } from "../../../animations";
@@ -161,7 +160,6 @@ watch(
       <div ref="contactRef" class="home-contact">
         <Contact id="contact" v-if="projectsLoaded" />
       </div>
-      <Footer></Footer>
     </Layout>
   </div>
   <HeaderHome v-if="projectsLoaded" />
@@ -219,7 +217,10 @@ watch(
   &-contact {
     width: 100%;
     min-height: calc(var(--lvh) * 100);
-    max-height: calc(var(--lvh) * 100);
+
+    @media (min-width: 840px) and (orientation: landscape) {
+      max-height: calc(var(--lvh) * 100);
+    }
   }
 }
 
