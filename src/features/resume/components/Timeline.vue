@@ -17,48 +17,70 @@ interface JourneyItem {
 const journey: JourneyItem[] = [
   {
     id: 1,
-    title: "Voice Agent and Rag Developer",
-    organization: "Simmy AI",
-    date: "Jan 2026 - Mar 2026",
-    description: "Contributing to a Dockerized Voice AI platform (Python & FastAPI) with LightRAG-based RAG, LiveKit real-time audio, Testing agents, production-ready integrations on AWS."
+    title: "AI Automation Intern",
+    organization: "Advfiction Company (Remote)",
+    date: "Aug 2026 – Present",
+    description: "Designed automation workflows for a multi-sector Business OS integrating CRM, ERP, AI, and external business services. Building an AI voice receptionist for hospitals handling appointment booking, call routing, and FAQs in real-time."
   },
   {
     id: 2,
-    title: "Agent Builder (SIH)",
-    organization: "Smart India Hackathon",
-    date: "Oct 2025",
-    description: "Qualified among 500+ teams for an AR-based cultural heritage preservation solution. Developed an AI-driven query-response system using a domain-specific RAG pipeline."
+    title: "Research Intern",
+    organization: "SRM University AP (Remote)",
+    date: "May 2026 – Jul 2026",
+    description: "Architected a GraphRAG-based Cyber Threat Intelligence framework using ChromaDB, SentenceTransformers, and Neo4j to transform unstructured CTI reports into MITRE ATT&CK knowledge graphs for next-technique prediction. Optimized a RotatE PyTorch model achieving 41.38% Hits@1."
   },
   {
     id: 3,
+    title: "Semester Exchange Program",
+    organization: "Universiti Teknologi Malaysia, Johor Bahru",
+    date: "Mar 2026 – Aug 2026",
+    description: "Completed an international semester exchange program in Computer Science and AI engineering."
+  },
+  {
+    id: 4,
+    title: "AI Engineering Intern",
+    organization: "Simsy AI (Remote)",
+    date: "Jan 2026 – Mar 2026",
+    description: "Deployed production-ready Voice AI pipeline components using Python, FastAPI, Docker, LightRAG, and LiveKit, reducing audio payload latency by 32% on AWS while supporting higher parallel user concurrency and cutting container baseline storage by 45%."
+  },
+  {
+    id: 5,
+    title: "Smart India Hackathon (SIH) – 2× Internal Qualifier",
+    organization: "SRM University AP",
+    date: "2025 & 2026",
+    description: "Selected among top 45 teams from 300+ institutional entries across the 2025 and 2026 cohorts; led cross-functional teams delivering an AR-based cultural heritage solution with a domain-specific RAG pipeline (2025) and a multi-sensor satellite imagery normalization engine for geospatial change detection (2026)."
+  },
+  {
+    id: 6,
     title: "Associate",
     organization: "Next Tech Lab",
     date: "Mar 2025 – Present",
     description: "Engaged in peer-to-peer learning, built ML/AI projects. Focus areas: Deep Learning, Retrieval-Augmented Generation (RAG), Artificial Intelligence."
   },
   {
-    id: 4,
+    id: 7,
     title: "Front-End Designer",
     organization: "MSC, Amaravati",
     date: "Jan 2025",
     description: "Participated in an inter-college hackathon, contributed front-end components and secured 4th place."
   },
   {
-    id: 5,
-    title: "B.Tech in Computer Science and Engineering",
-    organization: "SRM University, Amaravati",
-    date: "2024 – Present",
+    id: 8,
+    title: "B.Tech in Computer Science and Engineering (AI & ML)",
+    organization: "SRM University AP, Amaravati",
+    date: "2024 – 2028",
+    grade: "CGPA: 9.20 / 10",
     description: "Specialization in AI & ML. Exploring deep learning, agentic AI, and scalable backend engineering."
   },
   {
-    id: 6,
+    id: 9,
     title: "Higher Secondary (CBSE)",
     organization: "Delhi Public School, Berhampur",
     date: "2022 – 2024",
     description: "Completed higher secondary education with a focus on science and mathematics."
   },
   {
-    id: 7,
+    id: 10,
     title: "Secondary School Education (ICSE)",
     organization: "De Paul School, Berhampur",
     date: "2022",
@@ -283,7 +305,7 @@ onUnmounted(() => {
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    border-color: rgba(var(--color-beige-600-rgb), 0.3);
+    border-color: rgba(198, 210, 223, 0.35);
   }
 
   @include mixins.mq("md") {
@@ -313,7 +335,7 @@ onUnmounted(() => {
 .grade {
   font-size: 11px;
   color: var(--color-beige-600);
-  border: 1px solid rgba(223, 209, 188, 0.3);
+  border: 1px solid rgba(198, 210, 223, 0.35);
   padding: 4px 8px;
   border-radius: 12px;
   white-space: nowrap;
