@@ -16,6 +16,9 @@ export type TagVariant =
   // New tech tags
   | "python"
   | "langchain"
+  | "llamaindex"
+  | "livekit"
+  | "groq"
   | "qdrant"
   | "fastapi"
   | "xgboost"
@@ -27,7 +30,7 @@ export type TagVariant =
   | "networkx"
   | "neo4j"
   | "scikit-learn"
-  // Resume/Streakon specific tags
+  // Resume specific tags
   | "experience"
   | "education"
   | "skills";
@@ -50,6 +53,9 @@ export const tagLabels = {
   // New tech tags
   python: "Python",
   langchain: "LangChain",
+  llamaindex: "LlamaIndex",
+  livekit: "LiveKit",
+  groq: "Groq",
   qdrant: "Qdrant",
   fastapi: "FastAPI",
   xgboost: "XGBoost",
@@ -61,7 +67,7 @@ export const tagLabels = {
   networkx: "NetworkX",
   neo4j: "Neo4j",
   "scikit-learn": "scikit-learn",
-  // Resume/Streakon specific tags
+  // Resume specific tags
   experience: "Experience",
   education: "Education",
   skills: "Skills",
