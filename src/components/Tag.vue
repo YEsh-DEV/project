@@ -94,6 +94,9 @@ const classes = computed(() => ["tag", `tag-variant-${props.variant}`]);
 
     &-python,
     &-langchain,
+    &-llamaindex,
+    &-livekit,
+    &-groq,
     &-qdrant,
     &-fastapi,
     &-xgboost,
