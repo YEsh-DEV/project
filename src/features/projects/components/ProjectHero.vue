@@ -8,8 +8,9 @@ import { ref, watch } from "vue";
 
 import type { ProjectContent } from "../../../content/types";
 
-const { content } = defineProps<{
+const { content, isResume = false } = defineProps<{
   content: ProjectContent;
+  isResume?: boolean;
 }>();
 
 const animationKey = ref(0);
@@ -21,27 +22,27 @@ watch(projectId, () => {
 </script>
 
 <template>
-  <div class="project-hero" :class="{ 'grid': projectId !== 'streakon', 'project-hero-streakon': projectId === 'streakon' }">
-    <div class="project-hero-top" :class="{ 'project-hero-top-streakon': projectId === 'streakon' }">
+  <div class="project-hero" :class="{ 'grid': !isResume, 'project-hero-resume': isResume }">
+    <div class="project-hero-top" :class="{ 'project-hero-top-resume': isResume }">
       <div class="project-hero-title-wrapper">
-        <h1 class="project-hero-title" :class="{ 'project-hero-title-animated': projectId === 'streakon', 'project-hero-title-streakon': projectId === 'streakon' }" :key="animationKey">
-          <template v-if="projectId === 'streakon'">
-            RESUME &<br />STATS
+        <h1 class="project-hero-title" :class="{ 'project-hero-title-animated': isResume, 'project-hero-title-resume': isResume }" :key="animationKey">
+          <template v-if="isResume">
+            RESUME &amp;<br />STATS
           </template>
           <template v-else>
             {{ content.title }}
           </template>
         </h1>
       </div>
-      <div v-if="projectId !== 'streakon'" class="project-hero-tags" :class="{ 'project-hero-tags-streakon': projectId === 'streakon' }">
+      <div v-if="!isResume" class="project-hero-tags">
         <Tag v-for="tag in content.tags" :key="tag" :variant="tag" />
       </div>
     </div>
-    <div v-if="projectId === 'streakon'" class="project-hero-image-wrapper">
-      <img src="/picture.png" alt="Resume & Stats" class="project-hero-custom-image" :key="animationKey" />
+    <div v-if="isResume" class="project-hero-image-wrapper">
+      <img src="/picture.png" alt="Atmakuri Yeshwanth" class="project-hero-custom-image" :key="animationKey" />
     </div>
-    <p v-if="projectId !== 'streakon'" class="project-hero-description" v-html="content.description"></p>
-    <div class="project-hero-buttons" v-if="projectId !== 'streakon'">
+    <p v-if="!isResume" class="project-hero-description" v-html="content.description"></p>
+    <div class="project-hero-buttons" v-if="!isResume">
       <Link v-if="content.live" :href="content.live" external class="project-hero-button" data-cursor="arrow-external">
         <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">{{
           t("live-view")
@@ -72,7 +73,7 @@ watch(projectId, () => {
     padding-bottom: 64px;
   }
 
-  &-streakon {
+  &-resume {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -100,7 +101,6 @@ watch(projectId, () => {
     gap: var(--space-sm);
     margin-top: var(--space-md);
     width: 100%;
-    grid-column: 1 / 13;
 
     @include mixins.mq("md") {
       gap: var(--space-md);
@@ -112,19 +112,6 @@ watch(projectId, () => {
 
     @include mixins.mq("lg") {
       grid-column: 2 / 6;
-    }
-  }
-
-  &-video {
-    grid-column: 1 / span 12;
-    align-self: center;
-
-    @include mixins.mq("md") {
-      grid-column: 1 / 8;
-    }
-
-    @include mixins.mq("lg") {
-      grid-column: 2 / 8;
     }
   }
 
@@ -154,20 +141,20 @@ watch(projectId, () => {
       }
     }
 
-      &-animated {
-        animation: project-hero-title-special 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important;
-      }
+    &-animated {
+      animation: project-hero-title-special 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
 
-      &-streakon {
-        text-align: center;
-        text-transform: uppercase;
-        line-height: 1.2;
-        font-family: "Brown Sugar", serif;
-        
-        @media (max-width: 480px) {
-          font-size: 24px;
-        }
+    &-resume {
+      text-align: center;
+      line-height: 1.1;
+      font-family: var(--font-sans);
+      font-weight: 700;
+
+      @media (max-width: 480px) {
+        font-size: 24px;
       }
+    }
 
     @keyframes project-hero-title-special {
       from {
@@ -185,42 +172,42 @@ watch(projectId, () => {
     }
   }
 
-    &-description {
-      color: var(--color-text-400);
-      line-height: var(--line-height-copy);
-      grid-column: 1 / 13;
-      align-self: center;
+  &-description {
+    color: var(--color-text-400);
+    line-height: var(--line-height-copy);
+    grid-column: 1 / 13;
+    align-self: center;
 
-      @include mixins.mq("md") {
-        grid-row: 1;
-        grid-column: 6 / 12;
-      }
-
-      @include mixins.mq("lg") {
-        grid-row: 1;
-        grid-column: 7 / 12;
-      }
-
-      @include mixins.mq("xl") {
-        grid-row: 1;
-        grid-column: 7 / 11;
-      }
+    @include mixins.mq("md") {
+      grid-row: 1;
+      grid-column: 6 / 12;
     }
 
-    &-image-wrapper {
-      width: 40%;
-      max-width: 180px;
-      margin: 0;
-      display: flex;
-      align-items: flex-end;
-      margin-right: 2%;
-      
-      @include mixins.mq("md") {
-        width: auto;
-        max-width: 420px;
-        margin-right: 8%;
-      }
+    @include mixins.mq("lg") {
+      grid-row: 1;
+      grid-column: 7 / 12;
     }
+
+    @include mixins.mq("xl") {
+      grid-row: 1;
+      grid-column: 7 / 11;
+    }
+  }
+
+  &-image-wrapper {
+    width: 40%;
+    max-width: 180px;
+    margin: 0;
+    display: flex;
+    align-items: flex-end;
+    margin-right: 2%;
+
+    @include mixins.mq("md") {
+      width: auto;
+      max-width: 420px;
+      margin-right: 8%;
+    }
+  }
 
   &-custom-image {
     width: 100%;
@@ -257,7 +244,7 @@ watch(projectId, () => {
       grid-column: 2 / 6;
     }
 
-    &-streakon {
+    &-resume {
       align-items: center;
       text-align: center;
       justify-content: center;
@@ -268,10 +255,6 @@ watch(projectId, () => {
       padding-top: calc(var(--height-header) + 20px);
       padding-bottom: 40px;
     }
-  }
-
-  &-tags-streakon {
-    justify-content: flex-start;
   }
 }
 </style>
