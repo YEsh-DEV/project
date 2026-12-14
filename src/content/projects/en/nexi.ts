@@ -1,13 +1,13 @@
 import type { ProjectContent } from "../../types";
 
 export default {
-  title: "Nexi – Full Stack AI Voice Assistant",
+  title: "Nexi – Voice-Driven AI Campus Assistant",
   theme: "dark",
-  tags: ["python", "llamaindex", "chromadb", "livekit", "groq"],
+  tags: ["python", "fastapi", "livekit", "react", "javascript", "bm25"],
   videoBorder: false,
   live: "https://nexi-ntl.vercel.app/",
   source: "https://github.com/YEsh-DEV/nexi-ntl",
   description:
-    "Architected a full-stack AI voice assistant using LlamaIndex, ChromaDB, LiveKit, and Groq with intelligent query routing across campus PDFs and structured JSON, reducing response latency to 340 ms.<br/><br/>Implemented persistent conversational memory and grounding mechanisms, achieving 98.4% grounded response accuracy while minimizing hallucinations through retrieval-augmented generation.",
+    "Built a real-time campus voice assistant using LiveKit to orchestrate streaming STT–LLM–TTS conversations with interruption handling, session recovery, and English, Telugu, and Hindi support.<br/><br/>Developed a React interface over FastAPI endpoints to render grounded query responses dynamically using hybrid BM25 + vector retrieval, reranking, and relevance-based abstention.",
   components: [],
 } as const satisfies ProjectContent;
