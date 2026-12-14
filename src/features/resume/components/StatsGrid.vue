@@ -38,14 +38,24 @@ const stats = {
 
     <!-- LeetCode Box -->
     <div class="stats-card leetcode-card">
-      <div class="card-header">
-        <h3 class="card-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px; vertical-align:middle;">
-            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
-          </svg>
-          LeetCode & DSA Stats
-        </h3>
-        <p class="card-subtitle">Daily algorithmic problem solving in C++</p>
+      <div class="card-header leetcode-header">
+        <div>
+          <h3 class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px; vertical-align:middle;">
+              <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
+            </svg>
+            LeetCode &amp; DSA Stats
+          </h3>
+          <p class="card-subtitle">Daily algorithmic problem solving in C++</p>
+        </div>
+        <a
+          href="https://leetcode.com/u/Yeshwanth-233"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="leetcode-profile-link"
+        >
+          Profile →
+        </a>
       </div>
       
       <div class="leetcode-content">
@@ -132,6 +142,29 @@ const stats = {
 
 .card-header {
   margin-bottom: var(--space-md);
+}
+
+.leetcode-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.leetcode-profile-link {
+  font-family: "ProFontWindows", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-beige-600);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  white-space: nowrap;
+
+  &:hover {
+    opacity: 0.75;
+  }
 }
 
 .card-title {
