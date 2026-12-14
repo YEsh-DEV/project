@@ -45,6 +45,8 @@ watch(
 
     if (prefersReducedMotion) {
       displayText.value = props.text;
+      currentTimeline = gsap.timeline({ paused: true });
+      emit("timeline:created", currentTimeline);
       return;
     }
 
