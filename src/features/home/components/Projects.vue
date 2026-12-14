@@ -1,19 +1,56 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { previews } from "../../../content/projects/previews";
 import { locale } from "../../../i18n/store";
 import PreviewCard from "../../projects/components/PreviewCard.vue";
 import NotchSection from "../../../components/NotchSection.vue";
 import { t } from "../../../i18n/utils/translate";
-import { isFeatureEnabled } from "../../../utils/features";
 
 import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
+const stackRef = ref<HTMLDivElement | null>(null);
+let ctx: gsap.Context | null = null;
 
 const emit = defineEmits<{
   (e: "loaded", previews: ProjectPreview[]): void;
 }>();
+
+const totalCards = computed(() => loadedPreviews.value?.length ?? 0);
+
+const setupStackAnimation = () => {
+  ctx?.revert();
+  ctx = null;
+
+  if (!stackRef.value || totalCards.value === 0) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  ctx = gsap.context(() => {
+    const cards = Array.from(stackRef.value!.querySelectorAll<HTMLElement>(".stack-card"));
+    const count = cards.length;
+    if (count === 0) return;
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: stackRef.value,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+      },
+    });
+
+    cards.forEach((card, i) => {
+      const targetScale = 1 - (count - i) * 0.05;
+      const startAt = i / count;
+      const duration = Math.max(0.05, 1 - startAt);
+      tl.fromTo(card, { scale: 1 }, { scale: targetScale, ease: "none", duration }, startAt);
+    });
+
+    ScrollTrigger.refresh();
+  }, stackRef.value);
+};
 
 const loadPreviews = async () => {
   if (!locale.value) return;
@@ -22,31 +59,35 @@ const loadPreviews = async () => {
   const module = await func();
   loadedPreviews.value = module.default;
   emit("loaded", module.default);
+  await nextTick();
+  setupStackAnimation();
 };
 
 watch(locale, loadPreviews);
 
 onMounted(loadPreviews);
+
+onUnmounted(() => {
+  ctx?.revert();
+  ctx = null;
+});
 </script>
 
 <template>
   <div class="projects">
     <NotchSection class="projects-notch-start" />
     <NotchSection class="projects-notch-end" />
-    <div class="grid">
-      <div class="projects-title">
-        <h2 class="projects-title-copy">{{ t("projects") }}</h2>
-      </div>
+    <div class="projects-header">
+      <h2 class="projects-title-copy">{{ t("projects") }}</h2>
     </div>
-    <div class="grid">
-      <div class="projects-grid">
-        <div v-for="preview in loadedPreviews" :key="preview.title" class="projects-grid-item">
-          <PreviewCard :preview="preview" />
-        </div>
-        <div v-if="isFeatureEnabled('startProject')" class="projects-grid-item">
-          <PreviewCard />
-        </div>
-      </div>
+    <div ref="stackRef" class="projects-stack">
+      <PreviewCard
+        v-for="(preview, index) in loadedPreviews"
+        :key="preview.slug"
+        :preview="preview"
+        :index="index"
+        :total="totalCards"
+      />
     </div>
   </div>
 </template>
@@ -56,67 +97,38 @@ onMounted(loadPreviews);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   position: relative;
   width: 100%;
-  gap: var(--space-xl);
-  padding-left: var(--space-outer);
-  padding-right: var(--space-outer);
   background-color: var(--color-beige-400);
-  min-height: calc(var(--lvh) * 100 + var(--radius-xxl));
-  padding-top: 96px;
-  padding-bottom: 96px;
+  padding-top: 84px;
+  padding-bottom: 84px;
 
   @include mixins.mq("md") {
-    padding-top: 144px;
-    padding-bottom: 144px;
-    gap: var(--space-xxl);
+    padding-top: 128px;
+    padding-bottom: 128px;
   }
 
-  @include mixins.mq("lg") {
-    gap: var(--space-xxxl);
-  }
-
-  &-title {
-    position: relative;
-    padding-top: var(--space-md);
-    grid-column: 1 / 13;
+  &-header {
+    width: 100%;
+    max-width: 1180px;
+    padding: 0 var(--space-outer);
+    margin-bottom: var(--space-sm);
 
     @include mixins.mq("md") {
-      grid-column: 1 / 10;
+      width: 94%;
     }
 
     @include mixins.mq("lg") {
-      grid-column: 3 / 8;
+      width: 92%;
     }
+  }
 
-    &-copy {
-      font-family: 'Dancing Script', 'Brush Script MT', cursive;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      font-size: calc(var(--font-size-title-md) * 1.3);
-      line-height: 1.2;
-
-      @include mixins.mq("sm") {
-        font-size: calc(var(--font-size-title-lg) * 1.3);
-      }
-
-      @include mixins.mq("xl") {
-        font-size: calc(var(--font-size-title-xl) * 1.3);
-      }
-    }
-
-    &-banner {
-      position: absolute;
-      top: 0;
-      left: -8px;
-      transform: translate(0, -20%) rotate(-4deg);
-
-      @include mixins.mq("lg") {
-        left: -16px;
-        transform: translate(0, -20%) rotate(-6deg);
-      }
-    }
+  &-title-copy {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: clamp(36px, 4.4vw, 60px);
+    line-height: 1.1;
   }
 
   &-notch {
@@ -138,24 +150,12 @@ onMounted(loadPreviews);
     }
   }
 
-  &-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-    grid-column: 1 / span 12;
-    margin-top: var(--space-md);
+  &-stack {
+    position: relative;
     width: 100%;
-
-    @include mixins.mq("md") {
-      grid-template-columns: repeat(2, 1fr);
-      grid-column: 2 / span 10;
-      gap: var(--space-xl);
-    }
-
-    @include mixins.mq("lg") {
-      grid-column: 2 / span 10;
-      gap: var(--space-xl);
-    }
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 }
 </style>
