@@ -1,10 +1,4 @@
 <script setup>
-import Button from "../../../components/Button.vue";
-import Banner from "../../../components/Banner.vue";
-import { preloaderVisible } from "../../../composables/usePreloader";
-import { t } from "../../../i18n/utils/translate";
-import AppearingText from "../../../components/AppearingText.vue";
-import WritingName from "./WritingName.vue";
 </script>
 
 <template>
@@ -12,10 +6,7 @@ import WritingName from "./WritingName.vue";
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
-          <WritingName :show="!preloaderVisible" />
-          <Transition name="fade-banner" appear>
-            <Banner class="hero-banner" :texts="['AI Engineer', 'ML Engineer', 'Data Scientist', 'Software Engineer', 'System Architect']" v-if="!preloaderVisible" animated />
-          </Transition>
+          <div id="hero-signature-slot" class="hero-signature-slot" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -58,18 +49,17 @@ import WritingName from "./WritingName.vue";
       justify-content: center;
       width: fit-content;
       position: relative;
-      left: 50%;
-      transform: translateX(-50%);
+      margin-inline: auto;
 
       @include mixins.landscape {
-        left: 0;
-        transform: translateX(0);
+        margin-inline: 0;
         grid-column: 2 / 13;
         width: fit-content;
       }
     }
 
     &-copys {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--space-sm);
@@ -103,31 +93,19 @@ import WritingName from "./WritingName.vue";
       }
     }
   }
+}
 
-  &-banner {
-    position: absolute;
-    bottom: 0;
-    right: -16px;
-    z-index: 10;
-    transform: rotate(-5deg) translate(0, 65%);
+.hero-signature-slot {
+  width: 220px;
+  aspect-ratio: 495 / 142;
+  visibility: hidden;
 
-    @include mixins.mq("sm") {
-      right: -24px;
-      transform: rotate(-5deg) translate(0, 70%);
-    }
-
-    @include mixins.mq("lg") {
-      right: -32px;
-      transform: rotate(-5deg) translate(0, 80%);
-    }
+  @include mixins.mq("sm") {
+    width: 330px;
   }
-}
 
-.fade-banner-enter-active {
-  transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1);
-  transition-delay: 1s;
-}
-.fade-banner-enter-from {
-  opacity: 0 !important;
+  @include mixins.mq("xl") {
+    width: 390px;
+  }
 }
 </style>
