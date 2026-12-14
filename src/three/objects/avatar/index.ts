@@ -1,6 +1,7 @@
 import { resources } from "../../../utils/resources";
 import { Mesh, Vector3, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
 import { scene } from "../../core/scene";
+import { sizes } from "../../../utils/sizes";
 import { animations } from "./animations";
 import { sceneWeights, sceneWeightsInOut } from "../../../animations/scenes";
 import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -26,7 +27,8 @@ const waypointsRotation = new Euler();
 const transform = new Group();
 const uniforms = { uProgress: { value: 0 }, uAmbientStrength: { value: 0 } };
 const contactPosition = new Vector3(0, -13, 0);
-const contactRotation = new Euler(0, -Math.PI, 0);
+const contactRotationLandscape = new Euler(0, -Math.PI - 0.36, 0);
+const contactRotationPortrait = new Euler(0, -Math.PI - 0.12, 0);
 
 const init = () => {
   setupMesh();
@@ -136,7 +138,7 @@ const tick = () => {
 
   if (isContact) {
     transform.position.copy(contactPosition);
-    transform.rotation.copy(contactRotation);
+    transform.rotation.copy(sizes.isLandscape ? contactRotationLandscape : contactRotationPortrait);
     uniforms.uProgress.value = 0;
     uniforms.uAmbientStrength.value = 0;
     transform.visible = true;
