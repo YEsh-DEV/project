@@ -11,29 +11,36 @@ import ResumeStats from "../../resume/components/ResumeStats.vue";
 
 import type { ProjectContent, ProjectPreview } from "../../../content/types";
 
-const { content, projectId } = defineProps<{
+const { content, projectId, isResume = false } = defineProps<{
   content: ProjectContent;
   projectId: string;
+  isResume?: boolean;
 }>();
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
 
 const loadPreviews = async () => {
-  const module = await previews[locale.value as keyof typeof previews]();
+  if (isResume || !locale.value) return;
+  const loader = previews[locale.value as keyof typeof previews];
+  if (!loader) return;
+  const module = await loader();
   loadedPreviews.value = module.default;
 };
 
 const nextProject = computed(() => {
-  const previews = loadedPreviews.value;
-  if (!previews) return null;
+  if (isResume) return null;
+  const list = loadedPreviews.value;
+  if (!list) return null;
 
-  const currentIndex = previews.findIndex((p) => p.slug === projectId);
+  const currentIndex = list.findIndex((p) => p.slug === projectId);
   if (currentIndex === -1) return null;
 
-  const nextIndex = (currentIndex + 1) % previews.length;
+  const nextIndex = (currentIndex + 1) % list.length;
 
-  return previews[nextIndex];
+  return list[nextIndex];
 });
+
+const hasComponents = computed(() => isResume || (content.components && content.components.length > 0));
 
 watch(locale, loadPreviews);
 
@@ -42,8 +49,12 @@ onMounted(loadPreviews);
 
 <template>
   <Layout class="project-content">
-    <ProjectHero :content="content" :projectId="projectId" />
-    <div class="project-content-components" :class="{ 'project-content-components-streakon': projectId === 'streakon' }">
+    <ProjectHero :content="content" :isResume="isResume" />
+    <div
+      v-if="hasComponents"
+      class="project-content-components"
+      :class="{ 'project-content-components-resume': isResume }"
+    >
       <div
         v-for="(component, index) in content.components"
         :key="`${component.type}-${index}`"
@@ -51,9 +62,8 @@ onMounted(loadPreviews);
       >
         <ProjectComponent :type="component.type" :props="component.props" :index="index" />
       </div>
-      
-      <!-- Resume Stats content, specifically for the streakon project -->
-      <ResumeStats v-if="projectId === 'streakon'" />
+
+      <ResumeStats v-if="isResume" />
     </div>
     <div v-if="nextProject" class="grid project-content-next-project-grid">
       <Link
@@ -119,7 +129,7 @@ onMounted(loadPreviews);
     }
   }
 
-  &-components-streakon {
+  &-components-resume {
     @include mixins.mq("md") {
       padding-bottom: 24px;
     }
