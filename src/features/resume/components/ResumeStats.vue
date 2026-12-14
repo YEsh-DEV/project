@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import StatsGrid from "./StatsGrid.vue";
 import Timeline from "./Timeline.vue";
 import SkillsTimeline from "./SkillsTimeline.vue";
-
-const pageRef = ref<HTMLElement | null>(null);
 
 const certifications = [
   {
@@ -23,7 +20,7 @@ const certifications = [
 </script>
 
 <template>
-  <div class="resume-page" ref="pageRef">
+  <div class="resume-page">
     <div class="resume-container">
       <StatsGrid />
 
@@ -97,7 +94,7 @@ const certifications = [
 }
 
 .resume-download-title {
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 20px;
   margin: 0;
@@ -114,10 +111,10 @@ const certifications = [
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 14px;
-  text-transform: uppercase;
+  font-size: 16px;
+  letter-spacing: 0.02em;
   text-decoration: none;
   padding: 12px 24px;
   border-radius: 30px;
@@ -137,8 +134,8 @@ const certifications = [
   gap: var(--space-md);
 
   &-title {
-    font-family: "Urbanist", sans-serif;
-    font-weight: 900;
+    font-family: var(--font-sans);
+    font-weight: 800;
     font-size: var(--font-size-title-sm);
     color: #fff;
     margin: 0;
@@ -175,10 +172,10 @@ const certifications = [
 }
 
 .resume-cert-issuer {
-  font-family: "ProFontWindows", sans-serif;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
   color: var(--color-beige-600);
 }
 </style>
