@@ -23,7 +23,6 @@ const navNameSlotRef = ref<HTMLDivElement | null>(null);
 const floatingSignatureRef = ref<HTMLDivElement | null>(null);
 const isSignatureDocked = ref(false);
 const isMobileScrolled = ref(false);
-const flourishOpacity = ref(1);
 let dockCtx: gsap.Context | null = null;
 
 const updateMobileScroll = () => {
@@ -105,7 +104,6 @@ const setupDockScrollTrigger = () => {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const syncDockState = (progress: number) => {
     isSignatureDocked.value = progress > 0.78;
-    flourishOpacity.value = 1 - Math.min(1, Math.max(0, (progress - 0.12) / 0.45));
   };
 
   dockCtx?.revert();
@@ -227,7 +225,6 @@ const classNames = computed(() => {
       :show="!preloaderVisible"
       :ink-color="signatureInkColor"
       :underline-color="signatureUnderlineColor"
-      :flourish-opacity="flourishOpacity"
     />
   </div>
 
