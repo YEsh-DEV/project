@@ -27,11 +27,10 @@ const classes = computed(() => [
   border: none;
   border-radius: 100px;
   letter-spacing: 0.02em;
-  font-size: var(--font-size-md);
-  font-weight: 800;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
   text-align: center;
   white-space: nowrap;
-  text-transform: uppercase;
   background-color: transparent;
   transition:
     background-color 0.1s ease-in-out,

@@ -39,7 +39,7 @@ const getAriaLabel = (name: string) => `${t("go-to")} ${name.charAt(0).toUpperCa
 }
 
 .social-heading {
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -58,7 +58,7 @@ const getAriaLabel = (name: string) => `${t("go-to")} ${name.charAt(0).toUpperCa
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 24px;
   font-weight: 700;
   color: var(--color-text-400, #000);

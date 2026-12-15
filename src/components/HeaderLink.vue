@@ -22,10 +22,9 @@ const props = defineProps<{
   border: none;
   background: none;
   transition: color 0.1s ease-in-out;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-xl);
   width: 128px;
   white-space: nowrap;
-  text-transform: uppercase;
   z-index: 2;
   border-radius: 100px;
   padding: var(--space-xxs) 0;

@@ -116,8 +116,7 @@ const classes = computed(() => ["hologram-box", { "hologram-box-has-title": !!sl
     z-index: -1;
 
     &-title {
-      font-weight: 400;
-      text-transform: uppercase;
+      font-weight: 600;
       letter-spacing: 0.02em;
       white-space: nowrap;
     }
