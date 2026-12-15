@@ -25,6 +25,13 @@ export interface SkillContent {
   bullets: string[];
 }
 
+export interface ProjectVisualSnapshot {
+  eyebrow: string;
+  badge: string;
+  steps: string[];
+  metrics: { label: string; value: string }[];
+}
+
 export interface ProjectPreview {
   title: string;
   slug: string;
@@ -35,4 +42,5 @@ export interface ProjectPreview {
   sourceUrl?: string;
   tagline?: string;
   readTime?: string;
+  visual?: ProjectVisualSnapshot;
 }

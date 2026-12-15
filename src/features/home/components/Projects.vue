@@ -228,7 +228,7 @@ onUnmounted(() => {
 
   &-header {
     width: 100%;
-    max-width: 1260px;
+    max-width: 1180px;
     padding: 0 var(--space-outer);
     margin-bottom: var(--space-sm);
 
@@ -290,19 +290,9 @@ onUnmounted(() => {
   &-stack {
     position: relative;
     width: 100%;
-    max-width: 1260px;
-    padding: 0 var(--space-outer);
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-
-    @include mixins.mq("md") {
-      width: 94%;
-    }
-
-    @include mixins.mq("lg") {
-      width: 92%;
-    }
+    align-items: center;
   }
 }
 </style>

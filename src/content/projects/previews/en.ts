@@ -9,6 +9,21 @@ export default [
     skills: ["python", "fastapi", "livekit", "chromadb", "bm25", "react", "javascript"],
     liveUrl: "https://nexi-ntl.vercel.app/",
     sourceUrl: "https://github.com/YEsh-DEV/nexi-ntl",
+    visual: {
+      eyebrow: "VOICE RAG PIPELINE",
+      badge: "98.4% Grounded",
+      steps: [
+        "Deepgram Nova-3 STT (~120 ms)",
+        "BM25 + ChromaDB RRF (k=60)",
+        "Cross-Encoder Gate (>= 3.564)",
+        "Gemini Flash + Sarvam TTS (EN/TE/HI)",
+      ],
+      metrics: [
+        { label: "Response", value: "~340 ms" },
+        { label: "PDF Chunks", value: "817" },
+        { label: "Languages", value: "3" },
+      ],
+    },
   },
   {
     title: "PayCore – Payments & Settlement Platform",
@@ -18,6 +33,21 @@ export default [
     skills: ["java", "spring-boot", "postgresql", "kafka", "redis", "react", "typescript", "docker"],
     liveUrl: undefined,
     sourceUrl: "https://github.com/YEsh-DEV/Payments-Settlement-Platform",
+    visual: {
+      eyebrow: "SETTLEMENT LEDGER ENGINE",
+      badge: "I1–I8 Verified",
+      steps: [
+        "Idempotent REST + Ledger API",
+        "Double-Entry Append-Only (S4)",
+        "PostgreSQL Outbox → Kafka KRaft",
+        "4-Stage Recon + Maker-Checker",
+      ],
+      metrics: [
+        { label: "S4 Throughput", value: "1,900 req/s" },
+        { label: "p99 Latency", value: "77.42 ms" },
+        { label: "Violations", value: "0" },
+      ],
+    },
   },
   {
     title: "AgentLens (Narada) – Incident Investigator",
@@ -27,6 +57,21 @@ export default [
     skills: ["java", "spring-boot", "python", "fastapi", "postgresql", "rabbitmq", "react", "typescript"],
     liveUrl: undefined,
     sourceUrl: "https://github.com/YEsh-DEV/Narada",
+    visual: {
+      eyebrow: "EVIDENCE & TRIAGE CONTROL PLANE",
+      badge: "Default-Deny Gate",
+      steps: [
+        "Spring Boot 4.2 + Outbox",
+        "RabbitMQ Quorum Epoch Leases",
+        "MCP Evidence + SecretRedactor",
+        "Assertion Engine → Capsule",
+      ],
+      metrics: [
+        { label: "MCP Tools", value: "6 Read-Only" },
+        { label: "Eval Suite", value: "20 Cases" },
+        { label: "SSRF Policy", value: "Fail-Closed" },
+      ],
+    },
   },
   {
     title: "Palm Vein Biometric Payment Terminal",
@@ -36,5 +81,20 @@ export default [
     skills: ["python", "onnx", "fastapi", "mediapipe", "opencv", "react", "sqlite"],
     liveUrl: undefined,
     sourceUrl: "https://github.com/YEsh-DEV/vein-detection",
+    visual: {
+      eyebrow: "EDGE NIR BIOMETRIC TERMINAL",
+      badge: "Pi 5 CPU-Only",
+      steps: [
+        "850nm NIR Camera (0.60R Weight)",
+        "MediaPipe 21-Landmark Pv1/Pv2 ROI",
+        "AMPVNet 1.61M ONNX → 512-D",
+        "BLAS Cosine Search (S = M @ p)",
+      ],
+      metrics: [
+        { label: "End-to-End", value: "<180 ms" },
+        { label: "Cosine Match", value: "<1 ms" },
+        { label: "Cloud / GPU", value: "Zero" },
+      ],
+    },
   },
 ] as const satisfies ProjectPreview[];
