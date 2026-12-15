@@ -1,7 +1,10 @@
-import type { ProjectComponentProps } from "../../features/projects/types";
+import type { ProjectContent } from "../../types";
 
 export default {
   title: "PayCore – Payments & Settlement Platform",
+  subtitle: "Double-Entry Ledger & Reconciliation Engine",
+  role: "Backend & Systems Architect",
+  timeline: "Java 21 · Spring Boot 3.3",
   theme: "dark",
   tags: ["java", "spring-boot", "postgresql", "kafka", "redis", "react", "typescript", "docker"],
   readTime: "10 min",
@@ -26,9 +29,9 @@ export default {
     {
       type: "text",
       props: {
-        title: "The problem",
+        title: "Origin Story & Core Problem",
         text:
-          "A marketplace needed a ledger that never loses or creates money. Double-entry bookkeeping demands that every debit has a matching credit, but under concurrent hot-account access, naive Spring @Transactional service calls deadlock, violate invariants, and leave unreconciled gaps between provider files and internal records. I built PayCore as a settlement-grade ledger with mathematically enforced invariants, four tested concurrency strategies, and a four-stage bank reconciliation engine.",
+          "In multi-sided marketplaces, balances are easy to corrupt under concurrency: hot platform accounts (<code>PROVIDER_RECEIVABLE</code>, <code>PLATFORM_FEE_REVENUE</code>) serialize transactions, retried client requests risk double-posting, and lump-sum bank settlements rarely arrive neatly aligned 1-for-1 with internal captures.<br/><br/>Rather than mocking money movement behind CRUD updates, I designed PayCore around strict double-entry zero-sum invariants (I1–I8) enforced jointly by application domain objects, PostgreSQL triggers (<code>trg_ledger_entry_immutability</code>), and 1,500 jqwik property-based checks—paired with a 4-stage reconciliation pipeline and dual-control maker-checker discrepancy resolution.",
       },
     },
     {
@@ -140,5 +143,16 @@ export default {
         ],
       },
     },
+    {
+      type: "list",
+      props: {
+        title: "Engineering Takeaways",
+        items: [
+          "<strong>Never trust synthetic load generators:</strong> replacing in-memory formulas with real k6 traffic exposed an 81.8 req/s lock-contention bottleneck in Strategy S2 that synthetic benchmarks completely hid.",
+          "<strong>Append-only beats balance row locking:</strong> decoupling immutable journal appends from snapshot balance materialization (S4 Ledger-Only) unlocked 4.1x throughput at 77.42 ms p99 with zero invariant violations.",
+          "<strong>Enforce dual-control at the DB boundary:</strong> PostgreSQL trigger and check constraint guards (<code>ck_cases_maker_checker</code>) guarantee maker-checker isolation even if an API validation is bypassed.",
+        ],
+      },
+    },
   ],
-} as const satisfies ProjectComponentProps;
+} satisfies ProjectContent;

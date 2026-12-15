@@ -1,7 +1,10 @@
-import type { ProjectComponentProps } from "../../features/projects/types";
+import type { ProjectContent } from "../../types";
 
 export default {
   title: "Palm Vein Biometric Payment Terminal",
+  subtitle: "850nm NIR Edge Computer Vision & ONNX",
+  role: "Embedded CV & ML Engineer",
+  timeline: "Raspberry Pi 5 · ARM Cortex-A76",
   theme: "dark",
   tags: ["python", "onnx", "fastapi", "mediapipe", "opencv", "react", "sqlite"],
   readTime: "8 min",
@@ -26,9 +29,9 @@ export default {
     {
       type: "text",
       props: {
-        title: "The problem",
+        title: "Origin Story & Core Problem",
         text:
-          "Contactless payment terminals authenticate with cards or phones, which can be lost, stolen, or cloned. Sub-dermal palm-vein patterns are hard to spoof but existing systems need GPUs and cloud round-trips. I built a fully edge-native terminal on Raspberry Pi 5 with a Picamera2 NoIR camera and 850 nm NIR LEDs — no cloud, no GPU — that captures, normalizes, embeds, and matches a palm vein in under 180 ms.",
+          "Surface biometrics have physical flaws: fingerprints leave latent prints on scanner glass, 2D face checks struggle against spoof replays and shifting ambient light, and capacitive pads degrade across thousands of touches. Because deoxygenated hemoglobin absorbs near-infrared light near 850 nm while surrounding skin back-scatters it, sub-dermal vascular networks form a living signature invisible to standard RGB cameras.<br/><br/>The real engineering challenge was pulling the entire pipeline—optical exposure calibration, anatomical knuckle-valley normalization, CNN embedding inference, and 1,000+ user matching—onto a standalone Raspberry Pi 5 CPU in under 180 ms with zero cloud or GPU round-trips.",
       },
     },
     {
@@ -124,14 +127,25 @@ export default {
     {
       type: "benchmarkBars",
       props: {
-        title: "Palm-vein benchmarks",
-        subtitle: "Raspberry Pi 5, CPU-only",
+        title: "Edge latency breakdown (Raspberry Pi 5 CPU)",
+        subtitle: "Total budget under 180 ms end-to-end with zero cloud or GPU",
         unit: "ms",
         rows: [
-          { label: "End-to-end", value: 180, displayValue: "<180 ms", note: "capture → match → decision" },
-          { label: "Cosine match (1,000+ templates)", value: 1, displayValue: "<1 ms", note: "single-pass BLAS" },
+          { label: "Total end-to-end pipeline", value: 180, displayValue: "<180 ms", note: "capture → ROI → ONNX → match", highlight: true },
+          { label: "BLAS cosine search (1,000+ users)", value: 1, displayValue: "<1 ms", note: "single-pass GEMV matrix dot product" },
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
+        title: "Engineering Takeaways",
+        items: [
+          "<strong>Optics decide model ceiling:</strong> cutting NoIR exposure from 6000 µs to 2500 µs with <code>0.60R + 0.20G + 0.20B</code> weighting rescued vein contrast far more than deeper model layers.",
+          "<strong>Anatomical anchoring fixes rotation drift:</strong> indexing <code>Pv1/Pv2</code> knuckle valleys via MediaPipe 21-landmark skeletons plus left-hand mirroring keeps the 128×128 ROI invariant across hover angles.",
+          "<strong>Vectorized BLAS outperforms custom indexing at kiosk scale:</strong> a single <code>M @ p</code> matrix-vector dot product matches 1,000+ 512-D embeddings in under 1 ms cleanly in RAM.",
         ],
       },
     },
   ],
-} as const satisfies ProjectComponentProps;
+} satisfies ProjectContent;

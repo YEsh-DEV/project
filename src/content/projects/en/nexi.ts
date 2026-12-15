@@ -1,7 +1,10 @@
-import type { ProjectComponentProps } from "../../features/projects/types";
+import type { ProjectContent } from "../../types";
 
 export default {
   title: "Nexi – Voice-Driven AI Campus Assistant",
+  subtitle: "Multilingual WebRTC & Telephony RAG",
+  role: "Sole Systems & AI Engineer",
+  timeline: "SRM University-AP",
   theme: "dark",
   tags: ["python", "fastapi", "livekit", "chromadb", "bm25", "react", "javascript"],
   readTime: "8 min",
@@ -51,9 +54,9 @@ export default {
     {
       type: "text",
       props: {
-        title: "The problem",
+        title: "Origin Story & Core Problem",
         text:
-          "SRM University-AP publishes 11 ordinances and student handbooks as PDFs. Answers students need — attendance rules, exam schedules, credit transfer — are buried inside circulars, so every query turns into a staff email. A naive RAG over the PDFs returned confident but wrong answers because chunk retrieval had no relevance gate. I built Nexi as a voice-first campus assistant that retrieves, reranks, and refuses to answer when confidence is too low.",
+          "SRM University-AP publishes 11 academic ordinances, examination policies, fee tables, and hostel handbooks across dense PDF circulars (817 indexed chunks). Every routine question — attendance cutoffs, supplementary exam rules, credit transfers — forces students and parents to hunt through scattered PDFs or email administrative offices.<br/><br/>An initial pure-vector RAG prototype failed two real tests: embeddings alone missed exact alphanumeric course codes and policy clauses, while naive prompt templates hallucinated plausible-sounding rules when asked out-of-scope questions. I designed Nexi as a full-duplex trilingual voice agent (English, Telugu, and Hindi over both browser WebRTC and Twilio PSTN telephony) built around strict retrieval fusion, calibrated cross-encoder gating, and deterministic abstention.",
       },
     },
     {
@@ -199,9 +202,20 @@ export default {
         rows: [
           { label: "Deepgram Nova-3 STT", value: 120, displayValue: "~120 ms", note: "streaming STT over WebRTC" },
           { label: "BM25 retrieval", value: 1, displayValue: "<1 ms", note: "Okapi BM25 over 817 chunks" },
-          { label: "Full retrieval + rerank", value: 340, displayValue: "~340 ms", note: "end-to-end retrieval/response" },
+          { label: "Full retrieval + rerank", value: 340, displayValue: "~340 ms", note: "end-to-end retrieval/response", highlight: true },
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
+        title: "Engineering Takeaways",
+        items: [
+          "Combining <strong>lexical Okapi BM25 (&lt;1 ms)</strong> with dense ChromaDB vectors via Reciprocal Rank Fusion (k=60) prevents exact clause codes from getting buried under generic semantic matches.",
+          "<strong>Calibrated abstention beats prompt engineering:</strong> enforcing a hard cross-encoder cutoff (&lt; 3.564 returns NO_RESULTS) stops fabricated university policies before generation starts.",
+          "<strong>Shipping lean on CPU:</strong> pinning <code>requirements-cpu.lock</code> eliminated gigabytes of unused CUDA dependencies and kept container deployments fast.",
         ],
       },
     },
   ],
-} as const satisfies ProjectComponentProps;
+} satisfies ProjectContent;

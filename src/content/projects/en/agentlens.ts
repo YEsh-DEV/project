@@ -1,7 +1,10 @@
-import type { ProjectComponentProps } from "../../features/projects/types";
+import type { ProjectContent } from "../../types";
 
 export default {
   title: "AgentLens (Narada) – Privacy-First Incident Investigator",
+  subtitle: "Self-Hosted SRE & AI Triage Toolkit",
+  role: "Full-Stack Distributed Systems Architect",
+  timeline: "Java 21 · Python · MCP + A2A",
   theme: "dark",
   tags: ["java", "spring-boot", "python", "fastapi", "postgresql", "rabbitmq", "react", "typescript"],
   readTime: "9 min",
@@ -25,9 +28,9 @@ export default {
     {
       type: "text",
       props: {
-        title: "The problem",
+        title: "Origin Story & Core Problem",
         text:
-          "Incident response teams paste raw logs, secrets, and source code into public LLMs with no redaction, no evidence trail, and no way to tell whether an answer came from checked evidence or LLM confabulation. I built Narada as a privacy-first, self-hosted investigator: a default-deny Evidence Gateway redacts secrets before telemetry touches any LLM, a deterministic Assertion Engine separates evidence checks from generation, and every answer is backed by a sanitized Incident Capsule validated end-to-end.",
+          "During production outages, engineers routinely copy stack traces, bearer tokens, internal hostnames, and customer logs straight into cloud LLM chats—leaking secrets while still getting confident guesses detached from actual Prometheus/Loki evidence.<br/><br/>Narada (AgentLens V1) grew out of a strict architectural rule: telemetry inspection must remain inside a self-hosted Java 21 security boundary, every byte must pass a default-deny <code>SecretRedactor</code> gateway before reaching any model, and deterministic evidence assertions must stay cleanly separated from LLM synthesis so the system outputs an explicit <code>UNKNOWN</code> when evidence is stale or absent.",
       },
     },
     {
@@ -123,13 +126,26 @@ export default {
     {
       type: "benchmarkBars",
       props: {
-        title: "Evaluation benchmarks",
-        subtitle: "20-scenario synthetic eval harness",
-        unit: "scenarios",
+        title: "Verification & Protocol Scope",
+        subtitle: "End-to-end deterministic & BYOLLM reliability checks",
+        unit: "items",
         rows: [
-          { label: "Eval scenarios", value: 20, displayValue: "20", note: "benchmarks/run_eval.py" },
+          { label: "Synthetic eval scenarios", value: 20, displayValue: "20 scenarios", note: "benchmarks/run_eval.py", highlight: true },
+          { label: "Read-only MCP tools", value: 6, displayValue: "6 tools", note: "mcp==2.3.0 read-only evidence gate" },
+          { label: "Flyway schema revisions", value: 5, displayValue: "V1–V5", note: "outbox + quorum-lease persistence" },
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
+        title: "Engineering Takeaways",
+        items: [
+          "<strong>IPv6 SSRF edge cases matter:</strong> naive IPv4 CIDR filtering passes IPv6 ULA (<code>fc00::/7</code>) and IPv4-mapped IPv6 literals directly to internal telemetry hosts.",
+          "<strong>Separate assertion from generation:</strong> keeping deterministic Prometheus/Loki freshness rules in the Assertion Engine lets Narada surface explicit <code>UNKNOWN</code> gaps rather than smooth guesses when metrics stall.",
+          "<strong>Epoch fencing protects async leases:</strong> atomic epoch-fenced RabbitMQ quorum job finalization stops late workers from clobbering newer investigation state.",
         ],
       },
     },
   ],
-} as const satisfies ProjectComponentProps;
+} satisfies ProjectContent;
