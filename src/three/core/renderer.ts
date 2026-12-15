@@ -42,7 +42,8 @@ const resize = () => {
 };
 
 const tick = () => {
-  const shouldBeVisible = !camera.instance.position.equals(emptyVector) && isActive;
+  const shouldBeVisible = !document.hidden && !camera.instance.position.equals(emptyVector) && isActive
+    && (sceneWeights.hero > 0.001 || sceneWeights.about > 0.001 || sceneWeights.contact > 0.001);
 
   if (canvas && shouldBeVisible !== visible) {
     canvas.style.visibility = shouldBeVisible ? "visible" : "hidden";
@@ -101,14 +102,13 @@ const compileScene = async (camera: Camera, sceneToCompile: Scene) => {
       child.frustumCulled = originalState;
     });
 
-    renderTarget.render();
-
     resolve();
   });
 };
 
 const destroy = () => {
   if (!instance) return;
+  threeSizes.off("resize", resize);
   instance.dispose();
   gsap.ticker.remove(tick);
   instance = null;
