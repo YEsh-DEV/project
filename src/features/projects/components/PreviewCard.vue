@@ -2,11 +2,11 @@
 import { computed } from "vue";
 import { useRouter } from "../../../composables/useRouter";
 import { t } from "../../../i18n/utils/translate";
-import { tagLabels, type TagVariant } from "../../../../components/tagVariants";
-import Link from "../../../../components/Link.vue";
-import Button from "../../../../components/Button.vue";
+import { tagLabels, type TagVariant } from "../../../components/tagVariants";
+import Link from "../../../components/Link.vue";
+import Button from "../../../components/Button.vue";
 
-import type { ProjectPreview } from "../../../../content/types";
+import type { ProjectPreview } from "../../../content/types";
 
 const CARD_PALETTES = [
   {
@@ -33,7 +33,7 @@ const CARD_PALETTES = [
     text: "var(--color-beige-500)",
     muted: "#cfd9ef",
     chipBg: "rgba(255, 255, 255, 0.12)",
-    chipBorder: "rgba(255, 255, 255, 0.35)",
+    chipBorder: "rgba(255, 255, 255, 0.32)",
     chipText: "#ffffff",
   },
   {
@@ -42,7 +42,7 @@ const CARD_PALETTES = [
     text: "var(--color-beige-500)",
     muted: "var(--color-beige-600)",
     chipBg: "rgba(255, 255, 255, 0.10)",
-    chipBorder: "rgba(255, 255, 255, 0.28)",
+    chipBorder: "rgba(255, 255, 255, 0.25)",
     chipText: "#ffffff",
   },
 ] as const;
@@ -64,10 +64,16 @@ const router = useRouter();
 const palette = computed(() => CARD_PALETTES[props.index % CARD_PALETTES.length]!);
 
 const formattedIndex = computed(() => String(props.index + 1).padStart(2, "0"));
-const hasMeta = computed(() => Boolean((props.skills ?? []).length || props.liveUrl || props.sourceUrl));
+const visibleSkills = computed(() => (props.skills ?? []).slice(0, 6));
+const hasMeta = computed(() => Boolean(visibleSkills.value.length || props.liveUrl || props.sourceUrl));
 
 const navigateToProject = () => {
   router.push(`/project/${props.preview.slug}`);
+};
+
+const handleCardClick = (e: MouseEvent) => {
+  if ((e.target as HTMLElement | null)?.closest("a")) return;
+  navigateToProject();
 };
 </script>
 
@@ -90,7 +96,7 @@ const navigateToProject = () => {
       }"
       @mouseenter="emit('hover', props.index)"
       @mouseleave="emit('hover', -1)"
-      @click="navigateToProject"
+      @click="handleCardClick"
       @keydown.enter.prevent="navigateToProject"
       @keydown.space.prevent="navigateToProject"
     >
@@ -105,7 +111,7 @@ const navigateToProject = () => {
         <div v-if="hasMeta" class="stack-card-meta">
           <div class="stack-card-skills">
             <span
-              v-for="skill in (props.skills ?? [])"
+              v-for="skill in visibleSkills"
               :key="skill"
               class="stack-card-chip"
               :style="{
@@ -123,6 +129,7 @@ const navigateToProject = () => {
               :href="props.liveUrl"
               external
               class="stack-card-link"
+              data-sound="click"
             >
               <Button renderAs="div" size="sm" variant="accent" data-hoversound="hover">
                 {{ t("live-view") }}
@@ -133,6 +140,7 @@ const navigateToProject = () => {
               :href="props.sourceUrl"
               external
               class="stack-card-link"
+              data-sound="click"
             >
               <Button renderAs="div" size="sm" variant="border" data-hoversound="hover">
                 {{ t("source-code") }}
@@ -147,25 +155,25 @@ const navigateToProject = () => {
 
 <style scoped lang="scss">
 .stack-slot {
-  min-height: calc(84svh - var(--projects-slot-top));
   display: flex;
   align-items: flex-start;
   justify-content: center;
   position: sticky;
-  top: var(--projects-slot-top);
+  top: var(--projects-slot-top, calc(var(--height-header) + clamp(64px, 6.2vw, 90px)));
+  min-height: 430px;
   width: 100%;
-  padding: var(--space-sm) var(--space-outer) var(--space-lg);
+  padding: var(--space-sm) 0 var(--space-lg);
 
   @include mixins.mq("md") {
-    height: calc(100svh - var(--projects-slot-top));
-    min-height: 500px;
-    padding: var(--space-sm) var(--space-outer) var(--space-lg);
+    min-height: calc(74svh - var(--projects-slot-top, 150px));
+    padding: var(--space-sm) 0 var(--space-xl);
   }
 
-  // Desktop split stage: cards pin to the right side of the page.
   @include mixins.mq("lg") {
-    height: calc(100svh - var(--projects-slot-top));
+    height: calc(100svh - var(--projects-slot-top, 175px));
+    min-height: 440px;
     justify-content: flex-end;
+    padding: 0 0 var(--space-lg);
   }
 }
 
@@ -174,49 +182,41 @@ const navigateToProject = () => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 1180px;
-  min-height: 440px;
+  height: auto;
   border-radius: var(--radius-xl);
   border: 2px solid transparent;
-  padding: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   transform-origin: top center;
   will-change: transform;
-  box-shadow: 0 18px 44px rgba(21, 28, 40, 0.14);
+  box-shadow: 0 16px 38px rgba(21, 28, 40, 0.12);
   overflow: hidden;
   top: calc(var(--stack-index, 0) * 10px);
   outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus-visible {
     outline: 2px solid #263c70;
     outline-offset: 4px;
   }
 
-  @include mixins.mq("sm") {
-    padding: var(--space-lg);
-    min-height: 460px;
-  }
-
   @include mixins.mq("md") {
-    width: 94%;
-    height: clamp(400px, 59svh, 580px);
-    padding: var(--space-xl) var(--space-xxl);
-    top: calc(var(--stack-index, 0) * 16px);
+    padding: var(--space-lg) var(--space-xl);
+    top: calc(var(--stack-index, 0) * 14px);
   }
 
-  // Compact desktop work-stage card: right-aligned, ~280-340px tall.
   @include mixins.mq("lg") {
     width: 100%;
-    max-width: 680px;
-    height: clamp(280px, 30svh, 340px);
-    padding: var(--space-md) var(--space-lg);
-    top: calc(var(--stack-index, 0) * 14px);
-    box-shadow: 0 12px 28px rgba(21, 28, 40, 0.10);
+    max-width: 640px;
+    min-height: 270px;
+    padding: var(--space-lg) var(--space-xl);
+    top: calc(var(--stack-index, 0) * 18px);
+    box-shadow: 0 14px 32px rgba(21, 28, 40, 0.11);
   }
 
   @include mixins.hover {
     &:hover {
-      transform: translatey(-2px);
-      border-color: color-mix(in srgb, var(--color-beige-700) 70%, #263c70);
+      border-color: color-mix(in srgb, var(--color-beige-700) 45%, #0086bb);
+      box-shadow: 0 20px 44px rgba(21, 28, 40, 0.18);
     }
   }
 
@@ -225,8 +225,7 @@ const navigateToProject = () => {
     align-items: baseline;
     gap: var(--space-sm);
     padding-bottom: var(--space-sm);
-    border-bottom: 1px solid currentColor;
-    border-color: color-mix(in srgb, currentColor 20%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
     flex-shrink: 0;
 
     @include mixins.mq("md") {
@@ -236,65 +235,49 @@ const navigateToProject = () => {
   }
 
   &-index {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-sm);
     font-weight: 700;
     color: var(--card-muted);
     flex-shrink: 0;
-
-    @include mixins.mq("md") {
-      font-size: var(--font-size-xl);
-    }
   }
 
   &-title {
     font-family: var(--font-sans);
-    font-size: clamp(20px, 4vw, 28px);
+    font-size: clamp(22px, 4.2vw, 30px);
     font-weight: 800;
     letter-spacing: -0.015em;
     line-height: 1.15;
 
     @include mixins.mq("md") {
-      font-size: clamp(24px, 2.6vw, 34px);
+      font-size: clamp(24px, 2.3vw, 32px);
     }
   }
 
   &-body {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     flex: 1;
     min-height: 0;
     margin-top: var(--space-md);
     gap: var(--space-md);
-
-    @include mixins.mq("md") {
-      flex-direction: row;
-      margin-top: var(--space-lg);
-      gap: var(--space-xxl);
-    }
   }
 
   &-description {
     font-family: var(--font-body);
-    font-size: var(--font-size-lg);
-    line-height: 1.45;
+    font-size: clamp(14.5px, 1.5vw, 16.5px);
+    line-height: 1.6;
     color: var(--card-muted);
     margin: 0;
-    max-width: 100%;
-    overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
-
-    @include mixins.mq("md") {
-      font-size: clamp(17px, 1.5vw, 20px);
-      line-height: 1.5;
-    }
+    overflow: hidden;
   }
 
   &-meta {
-    margin-top: var(--space-xs);
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
@@ -303,33 +286,33 @@ const navigateToProject = () => {
       display: none;
     }
 
-    &-skills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-xs);
-    }
-
-    &-links {
-      display: flex;
-      gap: var(--space-sm);
-    }
-
-    &-link {
-      flex: 1;
-      max-width: 160px;
-    }
+  &-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
-  .stack-card-chip {
+  &-links {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  &-link {
+    flex: 1 1 120px;
+  }
+  }
+
+  &-chip {
+    display: inline-flex;
     align-items: center;
     height: 24px;
-    padding: 0 var(--space-sm);
+    padding: 0 10px;
     border: 1px solid;
     border-radius: var(--radius-md);
     font-family: var(--font-body);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-size: 11.5px;
+    font-weight: 600;
     line-height: 1;
     white-space: nowrap;
   }

@@ -19,7 +19,6 @@ const loadedPreviews = ref<ProjectPreview[] | null>(null);
 const headerRef = ref<HTMLDivElement | null>(null);
 const flourishMaskPathRef = ref<SVGPathElement | null>(null);
 const stackRef = ref<HTMLDivElement | null>(null);
-const stageRef = ref<HTMLDivElement | null>(null);
 let ctx: gsap.Context | null = null;
 let slotObserver: IntersectionObserver | null = null;
 
@@ -35,25 +34,29 @@ const totalCards = computed(() => loadedPreviews.value?.length ?? 0);
 const scrollIndex = ref(0);
 const hoverIndex = ref(-1);
 
-// Active project: card hover takes the lead, otherwise follows the scrolled card.
 const activeIndex = computed(() => (hoverIndex.value >= 0 ? hoverIndex.value : scrollIndex.value));
 const activePreview = computed(() => loadedPreviews.value?.[activeIndex.value] ?? null);
 
 const projectMeta = computed(() => {
   const map = new Map<string, { skills: TagVariant[]; liveUrl?: string; sourceUrl?: string }>();
-  const modules = projectModules[locale.value ?? "en"];
+  const activeLocale = (locale.value ?? "en") as keyof typeof projectModules;
+  const modules = projectModules[activeLocale] ?? projectModules.en;
+
   (loadedPreviews.value ?? []).forEach((preview) => {
     const mod = modules?.[preview.slug]?.default;
+    const previewSkills = preview.skills ?? [];
+    const modSkills = Array.isArray(mod?.tags) ? (mod.tags as TagVariant[]) : [];
     map.set(preview.slug, {
-      skills: Array.isArray(mod?.tags) ? (mod.tags as TagVariant[]) : [],
-      liveUrl: mod?.live ?? undefined,
-      sourceUrl: mod?.source ?? undefined,
+      skills: previewSkills.length ? previewSkills : modSkills,
+      liveUrl: preview.liveUrl ?? mod?.live ?? undefined,
+      sourceUrl: preview.sourceUrl ?? mod?.source ?? undefined,
     });
   });
   return map;
 });
 
-const metaFor = (slug: string) => projectMeta.value.get(slug) ?? { skills: [], liveUrl: undefined, sourceUrl: undefined };
+const metaFor = (slug: string) =>
+  projectMeta.value.get(slug) ?? { skills: [] as TagVariant[], liveUrl: undefined, sourceUrl: undefined };
 
 const setupStackAnimation = () => {
   ctx?.revert();
@@ -76,8 +79,8 @@ const setupStackAnimation = () => {
     };
 
     const getSlotTop = () => {
-      if (!slots[0]) return getHeaderPinTop() + 68;
-      return parseFloat(getComputedStyle(slots[0]).top) || getHeaderPinTop() + 68;
+      if (!slots[0]) return getHeaderPinTop() + 72;
+      return parseFloat(getComputedStyle(slots[0]).top) || getHeaderPinTop() + 72;
     };
 
     if (headerRef.value && slots.length > 0) {
@@ -136,7 +139,7 @@ const setupStackAnimation = () => {
     }
 
     ScrollTrigger.refresh();
-  }, stackRef.value.parentElement ?? stackRef.value);
+  }, stackRef.value.parentElement?.parentElement ?? stackRef.value);
 };
 
 const trackActiveCard = () => {
@@ -147,11 +150,11 @@ const trackActiveCard = () => {
     (entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting);
       if (visible.length === 0) return;
-      const best = visible.reduce((a, b) => b.intersectionRatio - a.intersectionRatio).target;
-      const index = Number((best as HTMLElement).dataset.index);
+      const best = visible.reduce((a, b) => (b.intersectionRatio > a.intersectionRatio ? b : a));
+      const index = Number((best.target as HTMLElement).dataset.index);
       if (!Number.isNaN(index)) scrollIndex.value = index;
     },
-    { threshold: 0.35 },
+    { threshold: [0.25, 0.5, 0.75] },
   );
 
   Array.from(stackRef.value.querySelectorAll<HTMLElement>(".stack-slot")).forEach((slot) => {
@@ -159,12 +162,14 @@ const trackActiveCard = () => {
   });
 };
 
-const scrollToCard = (index: number) => {
+const handleSelectProject = (index: number) => {
+  scrollIndex.value = index;
+  hoverIndex.value = -1;
   if (!stackRef.value) return;
   const slot = stackRef.value.querySelector<HTMLElement>(`.stack-slot[data-index="${index}"]`);
   if (!slot) return;
   if (lenis.value) {
-    lenis.value.scrollTo(slot, { offset: -100 });
+    lenis.value.scrollTo(slot, { offset: -140 });
   } else {
     slot.scrollIntoView({ block: "start", behavior: "smooth" });
   }
@@ -233,7 +238,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div ref="stageRef" class="projects-stage">
+    <div class="projects-stage">
       <aside class="projects-left">
         <SkillsTreePanel
           v-if="activePreview"
@@ -243,11 +248,8 @@ onUnmounted(() => {
           :sourceUrl="metaFor(activePreview.slug).sourceUrl"
           :index="activeIndex"
           :total="totalCards"
-          :siblings="loadedPreviews"
-          @select="(index) => {
-            activeIndex = index;
-            scrollToCard(index);
-          }"
+          :siblings="loadedPreviews ?? undefined"
+          @select="handleSelectProject"
         />
       </aside>
 
@@ -262,8 +264,7 @@ onUnmounted(() => {
           :skills="metaFor(preview.slug).skills"
           :liveUrl="metaFor(preview.slug).liveUrl"
           :sourceUrl="metaFor(preview.slug).sourceUrl"
-          @mouseenter="hoverIndex = index"
-          @mouseleave="hoverIndex = -1"
+          @hover="(idx) => (hoverIndex = idx)"
         />
       </div>
     </div>
@@ -272,6 +273,7 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .projects {
+  --projects-slot-top: calc(var(--height-header) + clamp(64px, 6.2vw, 90px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -280,7 +282,7 @@ onUnmounted(() => {
   background-color: var(--color-beige-400);
   padding-top: 84px;
   padding-bottom: 84px;
-  overflow-x: hidden;
+  overflow-x: clip;
 
   @include mixins.mq("md") {
     padding-top: 128px;
@@ -289,9 +291,9 @@ onUnmounted(() => {
 
   &-header {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1260px;
     padding: 0 var(--space-outer);
-    margin-bottom: var(--space-sm);
+    margin-bottom: var(--space-md);
 
     @include mixins.mq("md") {
       width: 94%;
@@ -350,26 +352,35 @@ onUnmounted(() => {
 
   &-stage {
     width: 100%;
+    max-width: 1260px;
+    padding: 0 var(--space-outer);
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-xl);
+    gap: var(--space-lg);
     position: relative;
 
+    @include mixins.mq("md") {
+      width: 94%;
+    }
+
     @include mixins.mq("lg") {
-      grid-template-columns: 44% 54%;
-      gap: 2%;
+      width: 92%;
+      grid-template-columns: minmax(340px, 43%) minmax(0, 54%);
+      gap: 3%;
       align-items: start;
     }
   }
 
   &-left {
-    position: sticky;
-    top: calc(var(--height-header) + var(--space-lg));
-    align-self: start;
+    display: none;
+    position: relative;
     height: fit-content;
 
     @include mixins.mq("lg") {
       display: block;
+      position: sticky;
+      top: var(--projects-slot-top);
+      align-self: start;
     }
   }
 
@@ -378,7 +389,7 @@ onUnmounted(() => {
     width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
   }
 }
 </style>
