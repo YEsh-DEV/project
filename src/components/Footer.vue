@@ -5,7 +5,7 @@ import ButtonRound from "./ButtonRound.vue";
 import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
 import { social } from "../content/social";
-import { ref } from "vue";
+import { onUnmounted, ref } from "vue";
 
 interface Props {
   withSocial?: boolean;
@@ -60,6 +60,29 @@ const stopScramble = (name: string, original: string) => {
   if (animFrames[name]) cancelAnimationFrame(animFrames[name]);
   scrambled.value[name] = original;
 };
+
+const EMAIL = "atmakuriyeshwanth@gmail.com";
+const copiedEmail = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+const handleLetsTalk = async () => {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+    await navigator.clipboard.writeText(EMAIL);
+    copiedEmail.value = true;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      copiedEmail.value = false;
+    }, 2000);
+  } catch {
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`, "_blank", "noopener,noreferrer");
+  }
+};
+
+onUnmounted(() => {
+  Object.values(animFrames).forEach((id) => cancelAnimationFrame(id));
+  if (copiedTimer) clearTimeout(copiedTimer);
+});
 </script>
 
 <template>
@@ -68,18 +91,18 @@ const stopScramble = (name: string, original: string) => {
     <div class="footer-content">
 
       <!-- Back to top button -->
-      <div
+      <button
+        type="button"
+        aria-label="Back to top"
         class="footer-back-to-top"
-        tabindex="0"
         @click="handleBackToTop"
-        @keydown.enter="handleBackToTop"
         data-cursor="circle-white"
         data-sound="click"
       >
         <ButtonRound renderAs="div" variant="border" class="children-unclickable" data-hoversound="hover">
           <ArrowRightLong class="footer-back-to-top-icon" />
         </ButtonRound>
-      </div>
+      </button>
 
       <!-- 3-column footer row -->
       <div class="footer-top" v-if="withSocial">
@@ -126,16 +149,22 @@ const stopScramble = (name: string, original: string) => {
           <p class="footer-otw-desc">
             Available for full-time roles &amp;<br />freelance collaborations.
           </p>
-          <a
-            href="mailto:yeshwanthsai347@gmail.com"
+          <button
+            type="button"
             class="footer-otw-cta"
+            :aria-label="`Copy email ${EMAIL}`"
+            @click="handleLetsTalk"
             data-cursor="circle-white"
+            data-sound="click"
+            data-hoversound="hover"
           >
-            Let's talk →
-          </a>
+            {{ copiedEmail ? "Copied!" : "Let's talk →" }}
+          </button>
         </div>
 
       </div>
+
+      <!-- Original portfolio concept by David Heckhoff: https://david-hckh.com -->
     </div>
   </footer>
 </template>
@@ -162,6 +191,9 @@ const stopScramble = (name: string, original: string) => {
 
   &-back-to-top {
     cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
 
     @include mixins.mq("md") {
       position: absolute;
@@ -172,6 +204,20 @@ const stopScramble = (name: string, original: string) => {
 
     &-icon {
       transform: rotate(-90deg);
+    }
+  }
+
+  &-attribution {
+    width: 100%;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--color-text-300, #888);
+
+    a {
+      color: var(--color-text-400);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
   }
 
@@ -202,7 +248,7 @@ const stopScramble = (name: string, original: string) => {
     min-width: 0;
 
     &-heading {
-      font-family: "ProFontWindows", sans-serif;
+      font-family: var(--font-sans);
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.15em;
@@ -223,7 +269,7 @@ const stopScramble = (name: string, original: string) => {
       gap: 8px;
       text-decoration: none;
       color: var(--color-text-400);
-      font-family: "ProFontWindows", sans-serif;
+      font-family: var(--font-sans);
       font-size: clamp(17px, 1.6vw, 21px);
       font-weight: 700;
       line-height: 1.3;
@@ -295,7 +341,7 @@ const stopScramble = (name: string, original: string) => {
     }
 
     &-text {
-      font-family: "Urbanist", sans-serif;
+      font-family: var(--font-sans);
       font-weight: 500;
       font-size: 18px; /* Slightly larger text */
       letter-spacing: 0.1em;
@@ -305,12 +351,11 @@ const stopScramble = (name: string, original: string) => {
   }
 
   &-signature {
-    font-family: "Dancing Script", cursive;
-    font-size: clamp(48px, 5vw, 72px);
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: clamp(42px, 4.4vw, 64px);
     line-height: 1;
     color: var(--color-text-400);
-    transform: rotate(-4deg);
-    transform-origin: center;
     margin-top: 6px;
   }
 
@@ -360,8 +405,8 @@ const stopScramble = (name: string, original: string) => {
       color: rgb(34, 197, 94);
       padding: 5px 14px;
       border-radius: 100px;
-      font-family: "ProFontWindows", sans-serif;
-      font-size: 15px;
+      font-family: var(--font-sans);
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -401,14 +446,17 @@ const stopScramble = (name: string, original: string) => {
     }
 
     &-desc {
-      font-family: "Urbanist", sans-serif;
+      font-family: var(--font-sans);
       font-size: 17px; /* Increased font size */
       line-height: 1.55;
       color: var(--color-text-300, #888);
     }
 
     &-cta {
-      font-family: "ProFontWindows", sans-serif;
+      border: none;
+      background: transparent;
+      padding: 0 0 2px 0;
+      font-family: var(--font-sans);
       font-size: 17px; /* Increased font size */
       font-weight: 700;
       text-transform: uppercase;
@@ -416,7 +464,6 @@ const stopScramble = (name: string, original: string) => {
       color: var(--color-text-400);
       text-decoration: none;
       border-bottom: 1.5px solid currentColor;
-      padding-bottom: 2px;
       transition: opacity 0.2s;
 
       &:hover {
