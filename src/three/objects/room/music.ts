@@ -20,6 +20,8 @@ const init = (_mesh: Mesh) => {
   mesh = _mesh;
   room.group.add(mesh);
 
+  if (!isFeatureEnabled("music")) return;
+
   if (isFeatureEnabled("sounds")) {
     box3 = new Box3().setFromObject(mesh);
     box3.onClick = handleClick;
