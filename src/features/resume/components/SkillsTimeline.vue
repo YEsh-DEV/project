@@ -124,8 +124,8 @@ onBeforeUnmount(() => {
 }
 
 .skills-title {
-  font-family: "Urbanist", sans-serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 800;
   font-size: var(--font-size-title-sm);
   color: #fff;
   margin-left: var(--space-md);
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
-  font-family: "Urbanist", sans-serif;
+  font-family: var(--font-sans);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;

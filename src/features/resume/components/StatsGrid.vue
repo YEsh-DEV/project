@@ -152,11 +152,10 @@ const stats = {
 }
 
 .leetcode-profile-link {
-  font-family: "ProFontWindows", sans-serif;
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--color-beige-600);
   text-decoration: none;
   border-bottom: 1px solid currentColor;
@@ -168,7 +167,7 @@ const stats = {
 }
 
 .card-title {
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 18px;
   color: #fff;
@@ -250,7 +249,8 @@ const stats = {
 }
 
 .donut-number {
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 24px;
   font-weight: 700;
   color: #fff;

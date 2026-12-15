@@ -213,7 +213,8 @@ onUnmounted(() => {
   margin-bottom: 40px;
 
   h2 {
-    font-family: "ProFontWindows", sans-serif;
+    font-family: var(--font-sans);
+    font-weight: 800;
     font-size: 32px;
     color: #fff;
     margin: 0;
@@ -325,7 +326,7 @@ onUnmounted(() => {
 }
 
 .title {
-  font-family: "ProFontWindows", sans-serif;
+  font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 700;
   color: #fff;
