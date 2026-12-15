@@ -15,7 +15,7 @@ const handleScroll = () => {
 export const useScroll = () => {
   const tick = (time: number) => {
     const instance = lenis.value;
-    if (!instance) return;
+    if (!instance || document.hidden) return;
 
     if (instance.isScrolling === "smooth" && Math.abs(instance.velocity) > 0) {
       velocity.value = Math.min(Math.abs(instance.velocity * 0.75) || 0, 1);

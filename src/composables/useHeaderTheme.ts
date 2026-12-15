@@ -1,6 +1,7 @@
-import { ref, watchEffect } from "vue";
+import { ref, watch, watchEffect } from "vue";
 import { lenis } from "./useScroll";
 import { sizes } from "../utils/sizes";
+import { projectVisible } from "./useRouteObserver";
 
 export const useHeaderTheme = ({
   onUpdate,
@@ -41,6 +42,12 @@ export const useHeaderTheme = ({
         lenis.value.off("scroll", handleScroll);
       }
     });
+  });
+
+  watch(projectVisible, (visible) => {
+    if (!visible) {
+      queueMicrotask(handleScroll);
+    }
   });
 
   return {
