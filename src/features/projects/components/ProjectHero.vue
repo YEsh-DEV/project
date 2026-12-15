@@ -130,26 +130,20 @@ watch(projectId, () => {
   &-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-sm);
+    gap: 8px;
     margin-top: var(--space-xs);
 
     &-item {
-      font-family: var(--font-body);
-      font-size: var(--font-size-xs);
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      color: #0086bb;
+      letter-spacing: 0.06em;
+      color: #81bdd8;
       text-transform: uppercase;
-
-      & + & {
-        margin-left: var(--space-xs);
-      }
-
-      & + &::before {
-        content: "·";
-        margin-right: var(--space-xs);
-        color: var(--color-beige-700);
-      }
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 189, 216, 0.24);
+      background-color: rgba(129, 189, 216, 0.1);
     }
   }
 

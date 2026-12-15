@@ -19,7 +19,6 @@ const { content, projectId, isResume = false } = defineProps<{
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
 const progressBarRef = ref<HTMLDivElement | null>(null);
-let scrollListener: (() => void) | null = null;
 
 const loadPreviews = async () => {
   if (isResume || !locale.value) return;
@@ -38,8 +37,10 @@ const nextProject = computed(() => {
   if (currentIndex === -1) return null;
 
   const nextIndex = (currentIndex + 1) % list.length;
+  const project = list[nextIndex];
+  if (!project) return null;
 
-  return { project: list[nextIndex], index: nextIndex };
+  return { project, index: nextIndex };
 });
 
 const nextIndex = computed(() => nextProject.value?.index ?? 0);
@@ -60,8 +61,7 @@ const enableReadingProgress = () => {
 };
 
 const disableReadingProgress = () => {
-  window.removeEventListener("scroll", updateReadingProgress!, { passive: true });
-  scrollListener = null;
+  window.removeEventListener("scroll", updateReadingProgress);
 };
 
 watch(locale, loadPreviews);
@@ -138,8 +138,8 @@ onUnmounted(() => {
       position: absolute;
       inset: 0;
       width: 0%;
-      background-color: #263c70;
-      transition: width 0.15s ease-out;
+      background: linear-gradient(90deg, #263c70, #0086bb, #81bdd8);
+      transition: width 0.12s ease-out;
     }
   }
 
@@ -192,6 +192,9 @@ onUnmounted(() => {
   &-column {
     max-width: 980px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxl);
   }
 
   &-components-resume {

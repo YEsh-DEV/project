@@ -6,36 +6,36 @@ import type { MetricsStripProps } from "../../types";
 
 defineProps<MetricsStripProps>();
 
-const wrapperRef = ref<HTMLDivElement | null>(null);
+const wrapperRef = ref<HTMLElement | null>(null);
 let ctx: gsap.Context | null = null;
 
 onMounted(() => {
-  if (!wrapperRef.value) return;
+  const root = wrapperRef.value;
+  if (!root) return;
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   ctx = gsap.context(() => {
-    const cards = Array.from(wrapperRef.value.querySelectorAll<HTMLElement>(".metrics-strip-card"));
-    gsap.set(wrapperRef.value, { opacity: 1 });
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(".metrics-strip-card"));
     if (prefersReduced || cards.length === 0) {
-      gsap.set(cards, { opacity: 1, y: 0, clearProps: "opacity,y" });
+      gsap.set(cards, { opacity: 1, y: 0, clearProps: "opacity,transform" });
       return;
     }
     gsap.fromTo(
       cards,
-      { opacity: 0, y: 22 },
+      { opacity: 0, y: 20 },
       {
         opacity: 1,
         y: 0,
-        duration: 0.55,
+        duration: 0.5,
         ease: "power2.out",
-        stagger: 0.1,
+        stagger: 0.08,
         scrollTrigger: {
-          trigger: wrapperRef.value,
+          trigger: root,
           start: "top 88%",
-          toggleActions: "play none none reverse",
+          once: true,
         },
       },
     );
-  }, wrapperRef.value);
+  }, root);
 });
 
 onUnmounted(() => {
@@ -45,7 +45,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="metrics-strip" ref="wrapperRef">
+  <section ref="wrapperRef" class="metrics-strip">
     <h3 v-if="title" class="metrics-strip-title">{{ title }}</h3>
     <div class="metrics-strip-grid">
       <div v-for="item in items" :key="item.label" class="metrics-strip-card">
@@ -59,88 +59,70 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .metrics-strip {
+  grid-column: 1 / 13;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-}
 
-.metrics-strip-title {
-  font-family: var(--font-sans);
-  font-size: clamp(18px, 1.6vw, 24px);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #151c28;
-  margin: 0;
-}
-
-.metrics-strip-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-md);
-  width: 100%;
-
-  @include mixins.mq("sm") {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.metrics-strip-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-beige-700);
-  background-color: #ffffff;
-  box-shadow: 0 10px 24px rgba(21, 28, 40, 0.06);
-  opacity: 0;
-  will-change: opacity, transform;
-
-  .metrics-strip-value {
-    font-family: var(--font-mono);
-    font-size: clamp(22px, 3vw, 32px);
-    font-weight: 700;
-    line-height: 1.1;
-    color: #151c28;
-    letter-spacing: -0.02em;
-  }
-
-  .metrics-strip-label {
-    font-family: var(--font-body);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #475569;
-  }
-
-  .metrics-strip-detail {
-    font-family: var(--font-body);
-    font-size: var(--font-size-xs);
-    line-height: 1.4;
-    color: #475569;
+  &-title {
+    font-family: var(--font-sans);
+    font-size: clamp(26px, 2.8vw, 38px);
+    font-weight: 800;
+    color: var(--color-text-400);
     margin: 0;
   }
-}
 
-// Dark theme project pages.
-:deep(.project-content-components-dark) {
-  .metrics-strip-title {
-    color: #e2e9f0;
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-md);
+    width: 100%;
   }
-  .metrics-strip-card {
-    border-color: rgba(181, 196, 212, 0.25);
-    background-color: #151c28;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+
+  &-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(129, 189, 216, 0.24);
+    background-color: #162238;
+    box-shadow: 0 12px 26px rgba(6, 12, 24, 0.28);
+    overflow: hidden;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #263c70, #0086bb, #81bdd8);
+    }
   }
-  .metrics-strip-value {
-    color: #e2e9f0;
+
+  &-value {
+    font-family: var(--font-mono);
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #eef4fa;
   }
-  .metrics-strip-label {
+
+  &-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: #81bdd8;
   }
-  .metrics-strip-detail {
-    color: #b5c4d4;
+
+  &-detail {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.45;
+    color: #9fb4cc;
+    margin: 0;
   }
 }
 </style>

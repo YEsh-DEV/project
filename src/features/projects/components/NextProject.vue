@@ -117,3 +117,4 @@ const formattedIndex = computed(() => String((index ?? 0) + 1).padStart(2, "0"))
     }
   }
 }
+</style>

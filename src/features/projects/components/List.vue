@@ -9,18 +9,16 @@ export interface Props {
 
 const props = defineProps<Props>();
 
-const classes = computed(() => {
-  return ["list", `list-size-${props.size ?? "md"}`];
-});
+const classes = computed(() => ["list", `list-size-${props.size ?? "md"}`]);
 </script>
 
 <template>
-  <div :class="classes">
+  <section :class="classes">
     <h3 v-if="props.title" class="list-title">{{ props.title }}</h3>
     <ul class="list-items">
       <li v-for="item in props.items" :key="item" class="list-item" v-html="item"></li>
     </ul>
-  </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
@@ -28,49 +26,63 @@ const classes = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-width: 100%;
   grid-column: 1 / 13;
-
-  &-size {
-    &-sm {
-      @include mixins.mq("md") {
-        grid-column: 4 / 10;
-      }
-
-      @include mixins.mq("lg") {
-        grid-column: 6 / 8;
-      }
-    }
-
-    &-md {
-      @include mixins.mq("md") {
-        grid-column: 3 / 11;
-      }
-
-      @include mixins.mq("lg") {
-        grid-column: 4 / 10;
-      }
-    }
-
-    &-lg {
-      @include mixins.mq("md") {
-        grid-column: 3 / 11;
-      }
-    }
-  }
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(129, 189, 216, 0.22);
+  background-color: rgba(255, 255, 255, 0.04);
 
   &-title {
-    font-size: var(--font-size-title-sm);
-    line-height: var(--line-height-md);
+    font-family: var(--font-sans);
+    font-size: clamp(26px, 2.8vw, 38px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text-400);
+    margin: 0;
   }
 
   &-items {
-    list-style-type: disc;
-    padding-left: 1.4em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-width: 74ch;
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
 
   &-item {
-    padding: 6px 0;
+    position: relative;
+    padding-left: 22px;
+    font-family: var(--font-body);
+    font-size: clamp(15px, 1.35vw, 17px);
+    line-height: 1.65;
+    color: var(--color-text-300);
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.68em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #0086bb;
+    }
+
+    :deep(strong) {
+      color: var(--color-text-400);
+      font-weight: 600;
+    }
+
+    :deep(code) {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background-color: rgba(129, 189, 216, 0.14);
+      color: #81bdd8;
+    }
   }
 }
 </style>
