@@ -4,6 +4,9 @@ import { camera } from "../core/camera";
 import { threeSizes } from "./sizes";
 import { playSound } from "../../features/sounds/utils/sounds";
 
+import { projectId } from "../../composables/useRouteObserver";
+import { sceneWeights } from "../../animations/scenes";
+
 import type { ClickableBox3 } from "../types";
 
 let hoveringBox: ClickableBox3 | null = null;
@@ -22,7 +25,10 @@ const updatePointer = (clientX: number, clientY: number) => {
 };
 
 const performRaycast = () => {
-  if (!boxesToCheck.length) return;
+  if (document.hidden || projectId.value !== null || sceneWeights.hero <= 0.001 || !boxesToCheck.length) {
+    hoveringBox = null;
+    return;
+  }
 
   // Ensure camera's world matrix is current
   camera.instance.updateWorldMatrix(true, false);

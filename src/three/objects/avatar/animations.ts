@@ -1,4 +1,5 @@
 import { avatar } from ".";
+import { projectId } from "../../../composables/useRouteObserver";
 import { avatarHologram } from "./hologram";
 import { AnimationAction, AnimationMixer, LoopOnce, LoopPingPong } from "three";
 import gsap from "gsap";
@@ -206,6 +207,8 @@ const updateContact = () => {
 };
 
 const update = () => {
+  if (document.hidden || projectId.value !== null ||
+      !(sceneWeights.hero > 0.001 || sceneWeights.about > 0.001 || sceneWeights.contact > 0.001)) return;
   const isContact = sceneWeights.contact > 0.001;
   if (isContact) {
     updateContact();
@@ -215,7 +218,7 @@ const update = () => {
 
   const delta = gsap.ticker.deltaRatio(60);
   mixer.update(delta / 60);
-  hologramMixer.update(delta / 60);
+  if (sceneWeights.about > 0.001) hologramMixer.update(delta / 60);
 };
 
 export const animations = { init, play, actions, update, wakeUp, getIsAwake: () => isAwake, wave };
