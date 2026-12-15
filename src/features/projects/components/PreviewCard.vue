@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import gsap from "gsap";
-import Link from "../../../components/Link.vue";
 import { useRouter } from "../../../composables/useRouter";
 import { t } from "../../../i18n/utils/translate";
 
@@ -13,32 +12,24 @@ const CARD_PALETTES = [
     border: "var(--color-beige-700)",
     text: "var(--color-text-400)",
     muted: "var(--color-text-300)",
-    ctaBg: "#263c70",
-    ctaText: "#ffffff",
   },
   {
     bg: "var(--color-beige-600)",
     border: "#a3b5c9",
     text: "var(--color-text-400)",
     muted: "var(--color-text-300)",
-    ctaBg: "var(--color-black-400)",
-    ctaText: "#ffffff",
   },
   {
     bg: "#263c70",
     border: "#3b5696",
     text: "var(--color-beige-500)",
     muted: "#cfd9ef",
-    ctaBg: "var(--color-beige-500)",
-    ctaText: "#263c70",
   },
   {
     bg: "var(--color-black-400)",
     border: "#2b374b",
     text: "var(--color-beige-500)",
     muted: "var(--color-beige-600)",
-    ctaBg: "var(--color-beige-500)",
-    ctaText: "var(--color-black-400)",
   },
 ] as const;
 
@@ -57,8 +48,7 @@ const palette = computed(() => CARD_PALETTES[props.index % CARD_PALETTES.length]
 
 const formattedIndex = computed(() => String(props.index + 1).padStart(2, "0"));
 
-const handleCardClick = (e: MouseEvent) => {
-  if ((e.target as HTMLElement | null)?.closest("a")) return;
+const navigateToProject = () => {
   router.push(`/project/${props.preview.slug}`);
 };
 
@@ -94,6 +84,9 @@ onUnmounted(() => {
   <div ref="slotRef" class="stack-slot" :style="{ '--stack-index': props.index }">
     <div
       class="stack-card cursor-target"
+      role="link"
+      tabindex="0"
+      :aria-label="t('switch-to-project', { project: props.preview.title })"
       data-cursor-target
       :data-cursor-label="`${t('view-project')} →`"
       :data-cursor-tone="props.index % 4 >= 2 ? 'dark' : undefined"
@@ -103,10 +96,10 @@ onUnmounted(() => {
         borderColor: palette.border,
         color: palette.text,
         '--card-muted': palette.muted,
-        '--card-cta-bg': palette.ctaBg,
-        '--card-cta-text': palette.ctaText,
       }"
-      @click="handleCardClick"
+      @click="navigateToProject"
+      @keydown.enter.prevent="navigateToProject"
+      @keydown.space.prevent="navigateToProject"
     >
       <div class="stack-card-header">
         <span class="stack-card-index">{{ formattedIndex }}</span>
@@ -116,34 +109,13 @@ onUnmounted(() => {
       <div class="stack-card-body">
         <div class="stack-card-info">
           <p class="stack-card-description">{{ props.preview.description }}</p>
-          <Link
-            :to="`/project/${props.preview.slug}`"
-            :aria-label="t('switch-to-project', { project: props.preview.title })"
-            class="stack-card-link"
-            data-sound="click"
-            data-hoversound="hover"
-          >
-            <span>{{ t("view-project") }}</span>
-            <svg width="20" height="12" viewBox="0 0 22 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path
-                d="M21.5303 6.53033C21.8232 6.23744 21.8232 5.76256 21.5303 5.46967L16.7574 0.696699C16.4645 0.403806 15.9896 0.403806 15.6967 0.696699C15.4038 0.989592 15.4038 1.46447 15.6967 1.75736L19.9393 6L15.6967 10.2426C15.4038 10.5355 15.4038 11.0104 15.6967 11.3033C15.9896 11.5962 16.4645 11.5962 16.7574 11.3033L21.5303 6.53033ZM0 6.75L21 6.75V5.25L0 5.25L0 6.75Z"
-                fill="currentColor"
-              />
-            </svg>
-          </Link>
         </div>
 
-        <Link
-          :to="`/project/${props.preview.slug}`"
-          :aria-label="t('switch-to-project', { project: props.preview.title })"
-          class="stack-card-media"
-          data-sound="click"
-          data-hoversound="hover"
-        >
+        <div class="stack-card-media">
           <div ref="mediaInnerRef" class="stack-card-media-inner">
             <img :src="props.preview.thumbnail" :alt="props.preview.title" class="stack-card-image" />
           </div>
-        </Link>
+        </div>
       </div>
     </div>
   </div>
@@ -151,19 +123,20 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .stack-slot {
-  min-height: 82svh;
+  --projects-slot-top: calc(var(--height-header) + clamp(64px, 6.2vw, 90px));
+  min-height: calc(84svh - var(--projects-slot-top));
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   position: sticky;
-  top: 0;
+  top: var(--projects-slot-top);
   width: 100%;
-  padding: calc(var(--height-header) + var(--space-xs)) var(--space-outer) var(--space-lg);
+  padding: var(--space-sm) var(--space-outer) var(--space-lg);
 
   @include mixins.mq("md") {
-    height: 100svh;
-    min-height: 620px;
-    padding: calc(var(--height-header) + var(--space-sm)) var(--space-outer) var(--space-xl);
+    height: calc(100svh - var(--projects-slot-top));
+    min-height: 500px;
+    padding: var(--space-sm) var(--space-outer) var(--space-lg);
   }
 }
 
@@ -173,7 +146,7 @@ onUnmounted(() => {
   flex-direction: column;
   width: 100%;
   max-width: 1180px;
-  min-height: 460px;
+  min-height: 440px;
   border-radius: var(--radius-xl);
   border: 2px solid transparent;
   padding: var(--space-md);
@@ -181,23 +154,29 @@ onUnmounted(() => {
   will-change: transform;
   box-shadow: 0 18px 44px rgba(21, 28, 40, 0.14);
   overflow: hidden;
-  top: calc(var(--stack-index, 0) * 12px);
+  top: calc(var(--stack-index, 0) * 10px);
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid #263c70;
+    outline-offset: 4px;
+  }
 
   @include mixins.mq("sm") {
     padding: var(--space-lg);
-    min-height: 500px;
+    min-height: 460px;
   }
 
   @include mixins.mq("md") {
     width: 94%;
-    height: clamp(500px, 66svh, 640px);
+    height: clamp(400px, 59svh, 580px);
     padding: var(--space-xl) var(--space-xxl);
-    top: calc(-1.5vh + var(--stack-index, 0) * 26px);
+    top: calc(var(--stack-index, 0) * 16px);
   }
 
   @include mixins.mq("lg") {
     width: 92%;
-    height: clamp(540px, 68svh, 660px);
+    height: clamp(410px, 60svh, 590px);
   }
 
   &-header {
@@ -258,11 +237,12 @@ onUnmounted(() => {
   &-info {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: var(--space-md);
 
     @include mixins.mq("md") {
       width: 42%;
+      justify-content: center;
       padding: var(--space-sm) 0;
     }
   }
@@ -275,35 +255,6 @@ onUnmounted(() => {
     @include mixins.mq("md") {
       font-size: clamp(20px, 1.65vw, 24px);
       line-height: 1.5;
-    }
-  }
-
-  &-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    width: fit-content;
-    padding: 10px 22px;
-    border-radius: 999px;
-    background-color: var(--card-cta-bg);
-    color: var(--card-cta-text);
-    font-family: var(--font-sans);
-    font-size: var(--font-size-lg);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-
-    svg {
-      transition: transform 0.2s ease;
-    }
-
-    &:hover {
-      opacity: 0.9;
-
-      svg {
-        transform: translateX(4px);
-      }
     }
   }
 

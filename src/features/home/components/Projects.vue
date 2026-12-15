@@ -7,12 +7,19 @@ import { locale } from "../../../i18n/store";
 import PreviewCard from "../../projects/components/PreviewCard.vue";
 import NotchSection from "../../../components/NotchSection.vue";
 import { t } from "../../../i18n/utils/translate";
+import { buildFlourishGuide, buildFlourishRibbon } from "../../../utils/flourish";
 
 import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
+const headerRef = ref<HTMLDivElement | null>(null);
+const flourishMaskPathRef = ref<SVGPathElement | null>(null);
 const stackRef = ref<HTMLDivElement | null>(null);
 let ctx: gsap.Context | null = null;
+
+const flourishMaskId = `projects-flourish-mask-${Math.random().toString(36).slice(2, 8)}`;
+const projectsFlourishRibbonD = buildFlourishRibbon(218, 8, 16, 0.85);
+const projectsFlourishGuideD = buildFlourishGuide(218, 4, 16.5, 0.85);
 
 const emit = defineEmits<{
   (e: "loaded", previews: ProjectPreview[]): void;
@@ -25,31 +32,83 @@ const setupStackAnimation = () => {
   ctx = null;
 
   if (!stackRef.value || totalCards.value === 0) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   ctx = gsap.context(() => {
     const cards = Array.from(stackRef.value!.querySelectorAll<HTMLElement>(".stack-card"));
+    const slots = Array.from(stackRef.value!.querySelectorAll<HTMLElement>(".stack-slot"));
     const count = cards.length;
     if (count === 0) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: stackRef.value,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-      },
-    });
+    const getHeaderPinTop = () => {
+      const headerHeight =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--height-header")) || 96;
+      return headerHeight + 4;
+    };
 
-    cards.forEach((card, i) => {
-      const targetScale = 1 - (count - i) * 0.05;
-      const startAt = i / count;
-      const duration = Math.max(0.05, 1 - startAt);
-      tl.fromTo(card, { scale: 1 }, { scale: targetScale, ease: "none", duration }, startAt);
-    });
+    const getSlotTop = () => {
+      if (!slots[0]) return getHeaderPinTop() + 68;
+      return parseFloat(getComputedStyle(slots[0]).top) || getHeaderPinTop() + 68;
+    };
+
+    if (headerRef.value && slots.length > 0) {
+      ScrollTrigger.create({
+        trigger: headerRef.value,
+        start: () => `top ${getHeaderPinTop()}px`,
+        endTrigger: slots[slots.length - 1],
+        end: () => `top ${getSlotTop()}px`,
+        pin: headerRef.value,
+        pinSpacing: false,
+        invalidateOnRefresh: true,
+      });
+    }
+
+    const flEl = flourishMaskPathRef.value;
+    if (flEl && headerRef.value) {
+      if (prefersReduced) {
+        gsap.set(flEl, { strokeDasharray: "none", strokeDashoffset: 0, strokeOpacity: 1 });
+      } else {
+        const flLen = flEl.getTotalLength();
+        gsap.set(flEl, {
+          strokeDasharray: flLen,
+          strokeDashoffset: flLen,
+          strokeOpacity: 0,
+        });
+
+        const flourishTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: headerRef.value,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          },
+        });
+        flourishTl.to(flEl, { strokeOpacity: 1, duration: 0.015 }, 0);
+        flourishTl.to(flEl, { strokeDashoffset: 0, duration: 0.58, ease: "power3.out" }, 0);
+      }
+    }
+
+    if (!prefersReduced) {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stackRef.value,
+          start: () => `top ${getSlotTop()}px`,
+          end: "bottom bottom",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      cards.forEach((card, i) => {
+        const targetScale = 1 - (count - i) * 0.05;
+        const startAt = i / count;
+        const duration = Math.max(0.05, 1 - startAt);
+        tl.fromTo(card, { scale: 1 }, { scale: targetScale, ease: "none", duration }, startAt);
+      });
+    }
 
     ScrollTrigger.refresh();
-  }, stackRef.value);
+  }, stackRef.value.parentElement ?? stackRef.value);
 };
 
 const loadPreviews = async () => {
@@ -77,8 +136,38 @@ onUnmounted(() => {
   <div class="projects">
     <NotchSection class="projects-notch-start" />
     <NotchSection class="projects-notch-end" />
-    <div class="projects-header">
-      <h2 class="projects-title-copy">{{ t("projects") }}</h2>
+    <div ref="headerRef" class="projects-header">
+      <div class="projects-heading-wrap">
+        <h2 class="projects-title-copy">{{ t("projects") }}</h2>
+        <svg
+          class="projects-flourish"
+          viewBox="0 0 240 24"
+          xmlns="http://www.w3.org/2000/svg"
+          overflow="visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <mask :id="flourishMaskId" maskUnits="userSpaceOnUse">
+              <rect x="-20" y="-10" width="280" height="44" fill="black" />
+              <path
+                ref="flourishMaskPathRef"
+                :d="projectsFlourishGuideD"
+                fill="none"
+                stroke="white"
+                stroke-opacity="0"
+                stroke-width="22"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </mask>
+          </defs>
+          <path
+            :d="projectsFlourishRibbonD"
+            fill="#263c70"
+            :mask="`url(#${flourishMaskId})`"
+          />
+        </svg>
+      </div>
     </div>
     <div ref="stackRef" class="projects-stack">
       <PreviewCard
@@ -123,12 +212,31 @@ onUnmounted(() => {
     }
   }
 
+  &-heading-wrap {
+    position: relative;
+    display: inline-block;
+    width: fit-content;
+    padding-bottom: clamp(12px, 1.3vw, 18px);
+  }
+
   &-title-copy {
     font-family: var(--font-sans);
     font-weight: 800;
     letter-spacing: -0.02em;
     font-size: clamp(36px, 4.4vw, 60px);
-    line-height: 1.1;
+    line-height: 1.05;
+  }
+
+  &-flourish {
+    position: absolute;
+    left: -2%;
+    bottom: 0;
+    display: block;
+    width: 106%;
+    height: auto;
+    pointer-events: none;
+    overflow: visible;
+    filter: drop-shadow(0 3px 8px rgba(21, 28, 40, 0.1));
   }
 
   &-notch {
