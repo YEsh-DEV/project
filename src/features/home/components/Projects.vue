@@ -6,11 +6,9 @@ import { previews } from "../../../content/projects/previews";
 import { projectModules } from "../../../content/projects";
 import { locale } from "../../../i18n/store";
 import PreviewCard from "../../projects/components/PreviewCard.vue";
-import SkillsTreePanel from "../../projects/components/SkillsTreePanel.vue";
 import NotchSection from "../../../components/NotchSection.vue";
 import { t } from "../../../i18n/utils/translate";
 import { buildFlourishGuide, buildFlourishRibbon } from "../../../utils/flourish";
-import { lenis } from "../../../composables/useScroll";
 
 import type { ProjectPreview } from "../../../content/types";
 import type { TagVariant } from "../../../components/tagVariants";
@@ -20,7 +18,6 @@ const headerRef = ref<HTMLDivElement | null>(null);
 const flourishMaskPathRef = ref<SVGPathElement | null>(null);
 const stackRef = ref<HTMLDivElement | null>(null);
 let ctx: gsap.Context | null = null;
-let slotObserver: IntersectionObserver | null = null;
 
 const flourishMaskId = `projects-flourish-mask-${Math.random().toString(36).slice(2, 8)}`;
 const projectsFlourishRibbonD = buildFlourishRibbon(218, 8, 16, 0.85);
@@ -31,11 +28,6 @@ const emit = defineEmits<{
 }>();
 
 const totalCards = computed(() => loadedPreviews.value?.length ?? 0);
-const scrollIndex = ref(0);
-const hoverIndex = ref(-1);
-
-const activeIndex = computed(() => (hoverIndex.value >= 0 ? hoverIndex.value : scrollIndex.value));
-const activePreview = computed(() => loadedPreviews.value?.[activeIndex.value] ?? null);
 
 const projectMeta = computed(() => {
   const map = new Map<string, { skills: TagVariant[]; liveUrl?: string; sourceUrl?: string }>();
@@ -139,40 +131,7 @@ const setupStackAnimation = () => {
     }
 
     ScrollTrigger.refresh();
-  }, stackRef.value.parentElement?.parentElement ?? stackRef.value);
-};
-
-const trackActiveCard = () => {
-  if (!stackRef.value) return;
-  slotObserver?.disconnect();
-
-  slotObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting);
-      if (visible.length === 0) return;
-      const best = visible.reduce((a, b) => (b.intersectionRatio > a.intersectionRatio ? b : a));
-      const index = Number((best.target as HTMLElement).dataset.index);
-      if (!Number.isNaN(index)) scrollIndex.value = index;
-    },
-    { threshold: [0.25, 0.5, 0.75] },
-  );
-
-  Array.from(stackRef.value.querySelectorAll<HTMLElement>(".stack-slot")).forEach((slot) => {
-    slotObserver!.observe(slot);
-  });
-};
-
-const handleSelectProject = (index: number) => {
-  scrollIndex.value = index;
-  hoverIndex.value = -1;
-  if (!stackRef.value) return;
-  const slot = stackRef.value.querySelector<HTMLElement>(`.stack-slot[data-index="${index}"]`);
-  if (!slot) return;
-  if (lenis.value) {
-    lenis.value.scrollTo(slot, { offset: -140 });
-  } else {
-    slot.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
+  }, stackRef.value.parentElement ?? stackRef.value);
 };
 
 const loadPreviews = async () => {
@@ -184,8 +143,6 @@ const loadPreviews = async () => {
   emit("loaded", module.default);
   await nextTick();
   setupStackAnimation();
-  await nextTick();
-  trackActiveCard();
 };
 
 watch(locale, loadPreviews);
@@ -195,8 +152,6 @@ onMounted(loadPreviews);
 onUnmounted(() => {
   ctx?.revert();
   ctx = null;
-  slotObserver?.disconnect();
-  slotObserver = null;
 });
 </script>
 
@@ -238,35 +193,17 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="projects-stage">
-      <aside class="projects-left">
-        <SkillsTreePanel
-          v-if="activePreview"
-          :preview="activePreview"
-          :skills="metaFor(activePreview.slug).skills"
-          :liveUrl="metaFor(activePreview.slug).liveUrl"
-          :sourceUrl="metaFor(activePreview.slug).sourceUrl"
-          :index="activeIndex"
-          :total="totalCards"
-          :siblings="loadedPreviews ?? undefined"
-          @select="handleSelectProject"
-        />
-      </aside>
-
-      <div ref="stackRef" class="projects-stack">
-        <PreviewCard
-          v-for="(preview, index) in loadedPreviews"
-          :key="preview.slug"
-          :preview="preview"
-          :index="index"
-          :total="totalCards"
-          :data-index="index"
-          :skills="metaFor(preview.slug).skills"
-          :liveUrl="metaFor(preview.slug).liveUrl"
-          :sourceUrl="metaFor(preview.slug).sourceUrl"
-          @hover="(idx) => (hoverIndex = idx)"
-        />
-      </div>
+    <div ref="stackRef" class="projects-stack">
+      <PreviewCard
+        v-for="(preview, index) in loadedPreviews"
+        :key="preview.slug"
+        :preview="preview"
+        :index="index"
+        :total="totalCards"
+        :skills="metaFor(preview.slug).skills"
+        :liveUrl="metaFor(preview.slug).liveUrl"
+        :sourceUrl="metaFor(preview.slug).sourceUrl"
+      />
     </div>
   </div>
 </template>
@@ -293,7 +230,7 @@ onUnmounted(() => {
     width: 100%;
     max-width: 1260px;
     padding: 0 var(--space-outer);
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--space-sm);
 
     @include mixins.mq("md") {
       width: 94%;
@@ -350,14 +287,14 @@ onUnmounted(() => {
     }
   }
 
-  &-stage {
+  &-stack {
+    position: relative;
     width: 100%;
     max-width: 1260px;
     padding: 0 var(--space-outer);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 
     @include mixins.mq("md") {
       width: 94%;
@@ -365,31 +302,7 @@ onUnmounted(() => {
 
     @include mixins.mq("lg") {
       width: 92%;
-      grid-template-columns: minmax(340px, 43%) minmax(0, 54%);
-      gap: 3%;
-      align-items: start;
     }
-  }
-
-  &-left {
-    display: none;
-    position: relative;
-    height: fit-content;
-
-    @include mixins.mq("lg") {
-      display: block;
-      position: sticky;
-      top: var(--projects-slot-top);
-      align-self: start;
-    }
-  }
-
-  &-stack {
-    position: relative;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 </style>

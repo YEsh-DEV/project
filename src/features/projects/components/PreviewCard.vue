@@ -4,7 +4,6 @@ import { useRouter } from "../../../composables/useRouter";
 import { t } from "../../../i18n/utils/translate";
 import { tagLabels, type TagVariant } from "../../../components/tagVariants";
 import Link from "../../../components/Link.vue";
-import Button from "../../../components/Button.vue";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -56,10 +55,6 @@ const props = defineProps<{
   sourceUrl?: string;
 }>();
 
-const emit = defineEmits<{
-  (e: "hover", index: number): void;
-}>();
-
 const router = useRouter();
 const palette = computed(() => CARD_PALETTES[props.index % CARD_PALETTES.length]!);
 
@@ -94,8 +89,6 @@ const handleCardClick = (e: MouseEvent) => {
         color: palette.text,
         '--card-muted': palette.muted,
       }"
-      @mouseenter="emit('hover', props.index)"
-      @mouseleave="emit('hover', -1)"
       @click="handleCardClick"
       @keydown.enter.prevent="navigateToProject"
       @keydown.space.prevent="navigateToProject"
@@ -123,17 +116,16 @@ const handleCardClick = (e: MouseEvent) => {
               {{ tagLabels[skill] }}
             </span>
           </div>
-          <div class="stack-card-links">
+          <div v-if="props.liveUrl || props.sourceUrl" class="stack-card-links">
             <Link
               v-if="props.liveUrl"
               :href="props.liveUrl"
               external
-              class="stack-card-link"
+              class="stack-card-link stack-card-link-primary"
               data-sound="click"
+              data-hoversound="hover"
             >
-              <Button renderAs="div" size="sm" variant="accent" data-hoversound="hover">
-                {{ t("live-view") }}
-              </Button>
+              {{ t("live-view") }} ↗
             </Link>
             <Link
               v-if="props.sourceUrl"
@@ -141,10 +133,9 @@ const handleCardClick = (e: MouseEvent) => {
               external
               class="stack-card-link"
               data-sound="click"
+              data-hoversound="hover"
             >
-              <Button renderAs="div" size="sm" variant="border" data-hoversound="hover">
-                {{ t("source-code") }}
-              </Button>
+              {{ t("source-code") }} ↗
             </Link>
           </div>
         </div>
@@ -157,23 +148,17 @@ const handleCardClick = (e: MouseEvent) => {
 .stack-slot {
   display: flex;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
   position: sticky;
   top: var(--projects-slot-top, calc(var(--height-header) + clamp(64px, 6.2vw, 90px)));
-  min-height: 430px;
+  min-height: 460px;
   width: 100%;
   padding: var(--space-sm) 0 var(--space-lg);
 
   @include mixins.mq("md") {
-    min-height: calc(74svh - var(--projects-slot-top, 150px));
+    height: calc(100svh - var(--projects-slot-top, 165px));
+    min-height: 480px;
     padding: var(--space-sm) 0 var(--space-xl);
-  }
-
-  @include mixins.mq("lg") {
-    height: calc(100svh - var(--projects-slot-top, 175px));
-    min-height: 440px;
-    justify-content: flex-end;
-    padding: 0 0 var(--space-lg);
   }
 }
 
@@ -181,14 +166,14 @@ const handleCardClick = (e: MouseEvent) => {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-xl);
+  width: min(100%, 370px);
+  aspect-ratio: 1 / 1;
+  border-radius: 2px;
   border: 2px solid transparent;
   padding: var(--space-md) var(--space-lg);
   transform-origin: top center;
   will-change: transform;
-  box-shadow: 0 16px 38px rgba(21, 28, 40, 0.12);
+  box-shadow: 0 18px 40px rgba(21, 28, 40, 0.14);
   overflow: hidden;
   top: calc(var(--stack-index, 0) * 10px);
   outline: none;
@@ -200,23 +185,16 @@ const handleCardClick = (e: MouseEvent) => {
   }
 
   @include mixins.mq("md") {
+    width: min(440px, 56svh);
+    aspect-ratio: 1 / 1;
     padding: var(--space-lg) var(--space-xl);
-    top: calc(var(--stack-index, 0) * 14px);
-  }
-
-  @include mixins.mq("lg") {
-    width: 100%;
-    max-width: 640px;
-    min-height: 270px;
-    padding: var(--space-lg) var(--space-xl);
-    top: calc(var(--stack-index, 0) * 18px);
-    box-shadow: 0 14px 32px rgba(21, 28, 40, 0.11);
+    top: calc(var(--stack-index, 0) * 16px);
   }
 
   @include mixins.hover {
     &:hover {
       border-color: color-mix(in srgb, var(--color-beige-700) 45%, #0086bb);
-      box-shadow: 0 20px 44px rgba(21, 28, 40, 0.18);
+      box-shadow: 0 22px 48px rgba(21, 28, 40, 0.2);
     }
   }
 
@@ -227,11 +205,6 @@ const handleCardClick = (e: MouseEvent) => {
     padding-bottom: var(--space-sm);
     border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
     flex-shrink: 0;
-
-    @include mixins.mq("md") {
-      gap: var(--space-md);
-      padding-bottom: var(--space-md);
-    }
   }
 
   &-index {
@@ -245,35 +218,35 @@ const handleCardClick = (e: MouseEvent) => {
 
   &-title {
     font-family: var(--font-sans);
-    font-size: clamp(22px, 4.2vw, 30px);
+    font-size: clamp(22px, 4.4vw, 28px);
     font-weight: 800;
     letter-spacing: -0.015em;
-    line-height: 1.15;
+    line-height: 1.12;
 
     @include mixins.mq("md") {
-      font-size: clamp(24px, 2.3vw, 32px);
+      font-size: clamp(24px, 2.2vw, 30px);
     }
   }
 
   &-body {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
     flex: 1;
     min-height: 0;
     margin-top: var(--space-md);
-    gap: var(--space-md);
+    gap: var(--space-sm);
   }
 
   &-description {
     font-family: var(--font-body);
-    font-size: clamp(14.5px, 1.5vw, 16.5px);
-    line-height: 1.6;
+    font-size: clamp(13.5px, 1.35vw, 15.5px);
+    line-height: 1.55;
     color: var(--card-muted);
     margin: 0;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
     overflow: hidden;
   }
 
@@ -281,10 +254,9 @@ const handleCardClick = (e: MouseEvent) => {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
-
-    @include mixins.mq("lg") {
-      display: none;
-    }
+    padding-top: var(--space-xs);
+    border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
 
   &-skills {
     display: flex;
@@ -299,19 +271,49 @@ const handleCardClick = (e: MouseEvent) => {
   }
 
   &-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 120px;
-  }
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 2px;
+    border: 1.5px solid color-mix(in srgb, currentColor 38%, transparent);
+    background-color: transparent;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      border-color: currentColor;
+      background-color: color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    &-primary {
+      background-color: #263c70;
+      border-color: #263c70;
+      color: #ffffff;
+
+      &:hover {
+        background-color: #1c2e57;
+        border-color: #1c2e57;
+      }
+    }
   }
 
   &-chip {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 10px;
+    height: 22px;
+    padding: 0 9px;
     border: 1px solid;
-    border-radius: var(--radius-md);
+    border-radius: 2px;
     font-family: var(--font-body);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
