@@ -40,13 +40,14 @@ export const useHowler = () => {
   };
 
   const tick = () => {
+    if (document.hidden) return;
     if (!howlerUnlocked.value) {
-      if (Howler.ctx.state !== "running") return;
+      if (Howler.ctx?.state !== "running") return;
       handleUnlocked();
     } else if (!isTouch.value) {
       // Only process sounds on non-touch devices
-      contactTick();
-      roomTick();
+      contactTick(soundsEnabled.value);
+      if (soundsEnabled.value) roomTick();
 
       const currentVolume = Howler.volume();
       if (currentVolume > 0.99 && enabledVolume.value === 1) {
@@ -59,6 +60,7 @@ export const useHowler = () => {
 
   const handleVisibilityChange = () => {
     Howler.mute(document.visibilityState === "hidden");
+    if (document.hidden) contactTick(false);
   };
 
   const handleKeyPress = (event: KeyboardEvent) => {
@@ -82,6 +84,10 @@ export const useHowler = () => {
     }
   };
 
+  watch([howlerUnlocked, soundsEnabled], ([unlocked, enabled]) => {
+    if (unlocked && enabled && !isTouch.value && isFeatureEnabled("sounds")) loadAllSounds();
+  });
+
   onMounted(() => {
     if (!isFeatureEnabled("sounds")) return;
     Howler.volume(0);
@@ -94,9 +100,7 @@ export const useHowler = () => {
     window.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("keydown", handleKeyPress);
 
-    if (!isTouch.value) {
-      loadAllSounds();
-    }
+
   });
 
   onUnmounted(() => {

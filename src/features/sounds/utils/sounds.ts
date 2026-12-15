@@ -2,6 +2,8 @@ import { sounds as items, pools } from "../definitions/sounds";
 import { sprites } from "../definitions/sprites";
 import { isFeatureEnabled } from "../../../utils/features";
 
+import { howlerUnlocked, soundsEnabled } from "../composables/useHowler";
+
 import type { SoundKey, PoolKey } from "../types";
 
 export const getSoundsHowl = (sound: SoundKey) => {
@@ -20,7 +22,7 @@ const playPoolSound = (poolKey: PoolKey) => {
 };
 
 export const playSound = (key: SoundKey | PoolKey) => {
-  if (!isFeatureEnabled("sounds")) return;
+  if (!isFeatureEnabled("sounds") || !howlerUnlocked.value || !soundsEnabled.value || document.hidden) return;
 
   if (key in pools) {
     playPoolSound(key as PoolKey);

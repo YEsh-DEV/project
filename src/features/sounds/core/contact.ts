@@ -4,11 +4,13 @@ import { sceneWeights } from "../../../animations/scenes";
 import { clamp } from "../../../utils/math";
 import { projectVisible } from "../../../composables/useRouteObserver";
 import gsap from "gsap";
+import { animations } from "../../../three/objects/avatar/animations";
 
 const SNORE_INTERVAL = 2.0833332538604736 * 2;
 
 let snoreTimeout: gsap.core.Tween | null = null;
 let currentId: number | undefined;
+let wasActive = false;
 
 const scheduleNextSnore = () => {
   if (snoreTimeout) {
@@ -21,10 +23,15 @@ const scheduleNextSnore = () => {
   });
 };
 
-scheduleNextSnore();
-playSound("snore");
-
-export const tick = () => {
+export const tick = (enabled = true) => {
+  const active = !animations.getIsAwake() && enabled && !document.hidden && !projectVisible.value && sceneWeights.contact > 0.001;
+  if (active && !wasActive) {
+    currentId = playSound("snore");
+    scheduleNextSnore();
+  } else if (!active) {
+    stopSnoreRepetition();
+  }
+  wasActive = active;
   const volume = projectVisible.value ? 0 : clamp(sceneWeights.contact * 0.5, 0, 1);
   sprites.contact.howl.volume(volume);
 };
@@ -34,7 +41,7 @@ export const stopSnoreRepetition = () => {
     snoreTimeout.kill();
     snoreTimeout = null;
   }
-  if (currentId) {
+  if (currentId !== undefined) {
     sprites.contact.howl.stop(currentId);
     currentId = undefined;
   }
