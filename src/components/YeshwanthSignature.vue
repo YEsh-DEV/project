@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount, nextTick } from "vue";
 import gsap from "gsap";
+import { buildFlourishGuide, buildFlourishRibbon } from "../utils/flourish";
 
 const props = withDefaults(
   defineProps<{
@@ -40,33 +41,6 @@ let hasStarted = false;
 
 const REF_X = 8;
 const REF_W = 461.6;
-
-const buildFlourishRibbon = (endX: number) => {
-  const x0 = 10;
-  const x1 = endX + 12;
-  const span = x1 - x0;
-  const midX = x0 + span * 0.48;
-  const peakX = x0 + span * 0.78;
-  return (
-    `M ${x0} 122 ` +
-    `C ${x0 + span * 0.16} 113, ${x0 + span * 0.34} 126, ${midX} 118 ` +
-    `C ${x0 + span * 0.64} 111, ${peakX} 121, ${x1} 114 ` +
-    `Q ${x1 + 10} 112, ${x1 + 4} 117 ` +
-    `C ${peakX} 124.5, ${x0 + span * 0.64} 114.2, ${midX} 121.4 ` +
-    `C ${x0 + span * 0.34} 129.6, ${x0 + span * 0.16} 115.2, ${x0} 123.2 Z`
-  );
-};
-
-const buildFlourishGuide = (endX: number) => {
-  const x0 = 6;
-  const x1 = endX + 18;
-  const span = x1 - x0;
-  return (
-    `M ${x0} 122.5 ` +
-    `C ${x0 + span * 0.16} 114, ${x0 + span * 0.34} 127.5, ${x0 + span * 0.48} 119.5 ` +
-    `C ${x0 + span * 0.64} 112.5, ${x0 + span * 0.78} 122.5, ${x1} 114.5`
-  );
-};
 
 const flourishRibbonD = ref(buildFlourishRibbon(470));
 const flourishGuideD = ref(buildFlourishGuide(470));
