@@ -11,6 +11,7 @@ const flourishRef = ref<SVGPathElement | null>(null);
 const flourishSvg = ref<SVGElement | null>(null);
 const rafRef      = ref<number | null>(null);
 const startRef    = ref<number | null>(null);
+let flourishTimer: ReturnType<typeof setTimeout> | null = null;
 
 // ─── Timing ───────────────────────────────────────────────────────────
 // 1100ms — snappier to sync perfectly with 3D model reveal
@@ -94,7 +95,8 @@ function startAnim() {
       textEl!.style.fillOpacity  = '1';
 
       // ── 4. Draw flourish underline 120ms after pen lifts ───────────────
-      setTimeout(() => {
+      if (flourishTimer) clearTimeout(flourishTimer);
+      flourishTimer = setTimeout(() => {
         const fl = flourishRef.value;
         const fs = flourishSvg.value;
         if (!fl) return;
@@ -128,6 +130,7 @@ watch(() => props.show, (val) => {
 
 onBeforeUnmount(() => {
   if (rafRef.value) cancelAnimationFrame(rafRef.value);
+  if (flourishTimer) clearTimeout(flourishTimer);
 });
 </script>
 
@@ -154,9 +157,9 @@ onBeforeUnmount(() => {
           fontFamily: '\'Dancing Script\', \'Brush Script MT\', cursive',
           fontWeight: '700',
           fontSize: '108px',
-          fill: '#1e1b18',
+          fill: '#151c28',
           fillOpacity: '0',
-          stroke: '#1e1b18',
+          stroke: '#151c28',
           strokeWidth: '1.8px',
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
@@ -170,9 +173,9 @@ onBeforeUnmount(() => {
       <circle
         ref="dotRef"
         r="5"
-        fill="#1e1b18"
+        fill="#151c28"
         class="hn-dot"
-        style="opacity: 0; filter: drop-shadow(0 0 5px rgba(30,27,24,0.6));"
+        style="opacity: 0; filter: drop-shadow(0 0 5px rgba(21,28,40,0.6));"
       />
 
       <!-- Expanding nib ring — follows dot via JS, not CSS position -->
@@ -180,7 +183,7 @@ onBeforeUnmount(() => {
         ref="ringRef"
         r="5"
         fill="none"
-        stroke="#1e1b18"
+        stroke="#151c28"
         stroke-width="1"
         class="hn-ring"
         style="opacity: 0;"
@@ -201,7 +204,7 @@ onBeforeUnmount(() => {
       <path
         ref="flourishRef"
         d="M 8 22 C 75 7, 165 32, 255 17 C 345 2, 425 28, 505 15 C 543 8, 566 20, 578 13 Q 591 6, 596 11 Q 601 15, 597 21 Q 593 27, 586 23"
-        stroke="#5a3320"
+        stroke="#263c70"
         stroke-width="1.8"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -226,7 +229,7 @@ onBeforeUnmount(() => {
   max-width: 560px;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 5px 18px rgba(30, 27, 24, 0.14));
+  filter: drop-shadow(0 5px 18px rgba(21, 28, 40, 0.14));
 }
 
 .hn-dot {
@@ -252,7 +255,7 @@ onBeforeUnmount(() => {
   height: 28px;
   margin-top: -6px;
   overflow: visible;
-  filter: drop-shadow(0 3px 10px rgba(90, 51, 32, 0.13));
+  filter: drop-shadow(0 3px 10px rgba(38, 60, 112, 0.16));
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
