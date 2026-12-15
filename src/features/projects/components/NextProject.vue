@@ -1,20 +1,27 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import ArrowRight from "../../../components/icons/ArrowRight.vue";
 import { t } from "../../../i18n/utils/translate";
 
 import type { ProjectPreview } from "../../../content/types";
 
-const { project } = defineProps<{
+const { project, index } = defineProps<{
   project: ProjectPreview;
+  index?: number;
 }>();
+
+const formattedIndex = computed(() => String((index ?? 0) + 1).padStart(2, "0"));
+
 </script>
 
 <template>
   <div class="next-project children-unclickable" data-hoversound="hover">
-    <img :src="project.thumbnail" :alt="project.title" class="next-project-image" />
     <div class="next-project-content">
       <p class="next-project-prefix">{{ t("next-project") }}:</p>
-      <h3 class="next-project-title">{{ project.title }}</h3>
+      <div class="next-project-headline">
+        <span v-if="index !== undefined" class="next-project-card-index">{{ formattedIndex }}</span>
+        <h3 class="next-project-title">{{ project.title }}</h3>
+      </div>
     </div>
     <ArrowRight class="next-project-arrow" />
   </div>
@@ -68,11 +75,30 @@ const { project } = defineProps<{
     }
   }
 
+  &-headline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  &-card-index {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-text-300);
+    border: var(--stroke-sm) solid var(--color-grayscale-400);
+    border-radius: var(--radius-sm);
+    padding: 1px 7px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
   &-title {
     font-size: var(--font-size-title-xxs);
     line-height: var(--line-height-title);
     font-weight: 700;
     color: var(--color-text-400);
+    font-family: var(--font-body);
 
     @include mixins.mq("md") {
       font-size: var(--font-size-title-xs);
@@ -85,16 +111,9 @@ const { project } = defineProps<{
     --icon-color: var(--color-text-400);
   }
 
-  &-image {
-    border-radius: var(--radius-sm);
-    max-height: 100%;
-    width: auto;
-  }
-
   @include mixins.hover {
     &:hover {
       background-color: var(--color-grayscale-400);
     }
   }
 }
-</style>
