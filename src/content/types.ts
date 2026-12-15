@@ -7,8 +7,12 @@ export type ProjectId = (typeof projectIds)[number];
 
 export interface ProjectContent {
   title: string;
+  subtitle?: string;
   theme: "light" | "dark";
   tags: TagVariant[];
+  readTime?: string;
+  role?: string;
+  timeline?: string;
   description?: string;
   videoBorder?: boolean;
   live?: string;
@@ -24,6 +28,11 @@ export interface SkillContent {
 export interface ProjectPreview {
   title: string;
   slug: string;
-  thumbnail: string;
+  thumbnail?: string;
   description: string;
+  skills?: TagVariant[];
+  liveUrl?: string;
+  sourceUrl?: string;
+  tagline?: string;
+  readTime?: string;
 }
