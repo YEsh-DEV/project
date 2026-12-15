@@ -37,6 +37,12 @@ watch(projectId, () => {
       <div v-if="!isResume" class="project-hero-tags">
         <Tag v-for="tag in content.tags" :key="tag" :variant="tag" />
       </div>
+      <div v-if="!isResume" class="project-hero-meta">
+        <span v-if="content.subtitle" class="project-hero-meta-item">{{ content.subtitle }}</span>
+        <span v-if="content.role" class="project-hero-meta-item">{{ content.role }}</span>
+        <span v-if="content.timeline" class="project-hero-meta-item">{{ content.timeline }}</span>
+        <span v-if="content.readTime" class="project-hero-meta-item">{{ content.readTime }} read</span>
+      </div>
     </div>
     <div v-if="isResume" class="project-hero-image-wrapper">
       <img src="/picture.png" alt="Atmakuri Yeshwanth" class="project-hero-custom-image" :key="animationKey" />
@@ -121,7 +127,34 @@ watch(projectId, () => {
     gap: var(--space-sm);
   }
 
+  &-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+
+    &-item {
+      font-family: var(--font-body);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #0086bb;
+      text-transform: uppercase;
+
+      & + & {
+        margin-left: var(--space-xs);
+      }
+
+      & + &::before {
+        content: "·";
+        margin-right: var(--space-xs);
+        color: var(--color-beige-700);
+      }
+    }
+  }
+
   &-title {
+    font-family: var(--font-sans);
     font-size: var(--font-size-title-lg);
     color: var(--color-text-400);
     line-height: var(--line-height-title);
@@ -173,6 +206,7 @@ watch(projectId, () => {
   }
 
   &-description {
+    font-family: var(--font-body);
     color: var(--color-text-400);
     line-height: var(--line-height-copy);
     grid-column: 1 / 13;

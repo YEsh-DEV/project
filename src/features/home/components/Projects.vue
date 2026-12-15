@@ -3,19 +3,25 @@ import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { previews } from "../../../content/projects/previews";
+import { projectModules } from "../../../content/projects";
 import { locale } from "../../../i18n/store";
 import PreviewCard from "../../projects/components/PreviewCard.vue";
+import SkillsTreePanel from "../../projects/components/SkillsTreePanel.vue";
 import NotchSection from "../../../components/NotchSection.vue";
 import { t } from "../../../i18n/utils/translate";
 import { buildFlourishGuide, buildFlourishRibbon } from "../../../utils/flourish";
+import { lenis } from "../../../composables/useScroll";
 
 import type { ProjectPreview } from "../../../content/types";
+import type { TagVariant } from "../../../components/tagVariants";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
 const headerRef = ref<HTMLDivElement | null>(null);
 const flourishMaskPathRef = ref<SVGPathElement | null>(null);
 const stackRef = ref<HTMLDivElement | null>(null);
+const stageRef = ref<HTMLDivElement | null>(null);
 let ctx: gsap.Context | null = null;
+let slotObserver: IntersectionObserver | null = null;
 
 const flourishMaskId = `projects-flourish-mask-${Math.random().toString(36).slice(2, 8)}`;
 const projectsFlourishRibbonD = buildFlourishRibbon(218, 8, 16, 0.85);
@@ -26,6 +32,28 @@ const emit = defineEmits<{
 }>();
 
 const totalCards = computed(() => loadedPreviews.value?.length ?? 0);
+const scrollIndex = ref(0);
+const hoverIndex = ref(-1);
+
+// Active project: card hover takes the lead, otherwise follows the scrolled card.
+const activeIndex = computed(() => (hoverIndex.value >= 0 ? hoverIndex.value : scrollIndex.value));
+const activePreview = computed(() => loadedPreviews.value?.[activeIndex.value] ?? null);
+
+const projectMeta = computed(() => {
+  const map = new Map<string, { skills: TagVariant[]; liveUrl?: string; sourceUrl?: string }>();
+  const modules = projectModules[locale.value ?? "en"];
+  (loadedPreviews.value ?? []).forEach((preview) => {
+    const mod = modules?.[preview.slug]?.default;
+    map.set(preview.slug, {
+      skills: Array.isArray(mod?.tags) ? (mod.tags as TagVariant[]) : [],
+      liveUrl: mod?.live ?? undefined,
+      sourceUrl: mod?.source ?? undefined,
+    });
+  });
+  return map;
+});
+
+const metaFor = (slug: string) => projectMeta.value.get(slug) ?? { skills: [], liveUrl: undefined, sourceUrl: undefined };
 
 const setupStackAnimation = () => {
   ctx?.revert();
@@ -111,6 +139,37 @@ const setupStackAnimation = () => {
   }, stackRef.value.parentElement ?? stackRef.value);
 };
 
+const trackActiveCard = () => {
+  if (!stackRef.value) return;
+  slotObserver?.disconnect();
+
+  slotObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting);
+      if (visible.length === 0) return;
+      const best = visible.reduce((a, b) => b.intersectionRatio - a.intersectionRatio).target;
+      const index = Number((best as HTMLElement).dataset.index);
+      if (!Number.isNaN(index)) scrollIndex.value = index;
+    },
+    { threshold: 0.35 },
+  );
+
+  Array.from(stackRef.value.querySelectorAll<HTMLElement>(".stack-slot")).forEach((slot) => {
+    slotObserver!.observe(slot);
+  });
+};
+
+const scrollToCard = (index: number) => {
+  if (!stackRef.value) return;
+  const slot = stackRef.value.querySelector<HTMLElement>(`.stack-slot[data-index="${index}"]`);
+  if (!slot) return;
+  if (lenis.value) {
+    lenis.value.scrollTo(slot, { offset: -100 });
+  } else {
+    slot.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+};
+
 const loadPreviews = async () => {
   if (!locale.value) return;
   const func = previews[locale.value as keyof typeof previews];
@@ -120,6 +179,8 @@ const loadPreviews = async () => {
   emit("loaded", module.default);
   await nextTick();
   setupStackAnimation();
+  await nextTick();
+  trackActiveCard();
 };
 
 watch(locale, loadPreviews);
@@ -129,6 +190,8 @@ onMounted(loadPreviews);
 onUnmounted(() => {
   ctx?.revert();
   ctx = null;
+  slotObserver?.disconnect();
+  slotObserver = null;
 });
 </script>
 
@@ -169,14 +232,40 @@ onUnmounted(() => {
         </svg>
       </div>
     </div>
-    <div ref="stackRef" class="projects-stack">
-      <PreviewCard
-        v-for="(preview, index) in loadedPreviews"
-        :key="preview.slug"
-        :preview="preview"
-        :index="index"
-        :total="totalCards"
-      />
+
+    <div ref="stageRef" class="projects-stage">
+      <aside class="projects-left">
+        <SkillsTreePanel
+          v-if="activePreview"
+          :preview="activePreview"
+          :skills="metaFor(activePreview.slug).skills"
+          :liveUrl="metaFor(activePreview.slug).liveUrl"
+          :sourceUrl="metaFor(activePreview.slug).sourceUrl"
+          :index="activeIndex"
+          :total="totalCards"
+          :siblings="loadedPreviews"
+          @select="(index) => {
+            activeIndex = index;
+            scrollToCard(index);
+          }"
+        />
+      </aside>
+
+      <div ref="stackRef" class="projects-stack">
+        <PreviewCard
+          v-for="(preview, index) in loadedPreviews"
+          :key="preview.slug"
+          :preview="preview"
+          :index="index"
+          :total="totalCards"
+          :data-index="index"
+          :skills="metaFor(preview.slug).skills"
+          :liveUrl="metaFor(preview.slug).liveUrl"
+          :sourceUrl="metaFor(preview.slug).sourceUrl"
+          @mouseenter="hoverIndex = index"
+          @mouseleave="hoverIndex = -1"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -191,6 +280,7 @@ onUnmounted(() => {
   background-color: var(--color-beige-400);
   padding-top: 84px;
   padding-bottom: 84px;
+  overflow-x: hidden;
 
   @include mixins.mq("md") {
     padding-top: 128px;
@@ -255,6 +345,31 @@ onUnmounted(() => {
       left: 0;
       color: var(--color-beige-600);
       --icon-color: var(--color-beige-600);
+    }
+  }
+
+  &-stage {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    position: relative;
+
+    @include mixins.mq("lg") {
+      grid-template-columns: 44% 54%;
+      gap: 2%;
+      align-items: start;
+    }
+  }
+
+  &-left {
+    position: sticky;
+    top: calc(var(--height-header) + var(--space-lg));
+    align-self: start;
+    height: fit-content;
+
+    @include mixins.mq("lg") {
+      display: block;
     }
   }
 

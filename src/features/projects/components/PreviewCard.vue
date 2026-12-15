@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
-import gsap from "gsap";
+import { computed } from "vue";
 import { useRouter } from "../../../composables/useRouter";
 import { t } from "../../../i18n/utils/translate";
+import { tagLabels, type TagVariant } from "../../../../components/tagVariants";
+import Link from "../../../../components/Link.vue";
+import Button from "../../../../components/Button.vue";
 
-import type { ProjectPreview } from "../../../content/types";
+import type { ProjectPreview } from "../../../../content/types";
 
 const CARD_PALETTES = [
   {
@@ -12,24 +14,36 @@ const CARD_PALETTES = [
     border: "var(--color-beige-700)",
     text: "var(--color-text-400)",
     muted: "var(--color-text-300)",
+    chipBg: "#ffffff",
+    chipBorder: "var(--color-beige-700)",
+    chipText: "var(--color-text-400)",
   },
   {
     bg: "var(--color-beige-600)",
     border: "#a3b5c9",
     text: "var(--color-text-400)",
     muted: "var(--color-text-300)",
+    chipBg: "#ffffff",
+    chipBorder: "var(--color-beige-700)",
+    chipText: "var(--color-text-400)",
   },
   {
     bg: "#263c70",
     border: "#3b5696",
     text: "var(--color-beige-500)",
     muted: "#cfd9ef",
+    chipBg: "rgba(255, 255, 255, 0.12)",
+    chipBorder: "rgba(255, 255, 255, 0.35)",
+    chipText: "#ffffff",
   },
   {
     bg: "var(--color-black-400)",
     border: "#2b374b",
     text: "var(--color-beige-500)",
     muted: "var(--color-beige-600)",
+    chipBg: "rgba(255, 255, 255, 0.10)",
+    chipBorder: "rgba(255, 255, 255, 0.28)",
+    chipText: "#ffffff",
   },
 ] as const;
 
@@ -37,51 +51,28 @@ const props = defineProps<{
   preview: ProjectPreview;
   index: number;
   total: number;
+  skills?: TagVariant[];
+  liveUrl?: string;
+  sourceUrl?: string;
 }>();
 
-const slotRef = ref<HTMLDivElement | null>(null);
-const mediaInnerRef = ref<HTMLDivElement | null>(null);
-let ctx: gsap.Context | null = null;
+const emit = defineEmits<{
+  (e: "hover", index: number): void;
+}>();
 
 const router = useRouter();
 const palette = computed(() => CARD_PALETTES[props.index % CARD_PALETTES.length]!);
 
 const formattedIndex = computed(() => String(props.index + 1).padStart(2, "0"));
+const hasMeta = computed(() => Boolean((props.skills ?? []).length || props.liveUrl || props.sourceUrl));
 
 const navigateToProject = () => {
   router.push(`/project/${props.preview.slug}`);
 };
-
-onMounted(() => {
-  if (!slotRef.value || !mediaInnerRef.value) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  ctx = gsap.context(() => {
-    gsap.fromTo(
-      mediaInnerRef.value,
-      { scale: 2 },
-      {
-        scale: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: slotRef.value,
-          start: "top bottom",
-          end: "top top",
-          scrub: true,
-        },
-      },
-    );
-  }, slotRef.value);
-});
-
-onUnmounted(() => {
-  ctx?.revert();
-  ctx = null;
-});
 </script>
 
 <template>
-  <div ref="slotRef" class="stack-slot" :style="{ '--stack-index': props.index }">
+  <div class="stack-slot" :style="{ '--stack-index': props.index }">
     <div
       class="stack-card cursor-target"
       role="link"
@@ -97,6 +88,8 @@ onUnmounted(() => {
         color: palette.text,
         '--card-muted': palette.muted,
       }"
+      @mouseenter="emit('hover', props.index)"
+      @mouseleave="emit('hover', -1)"
       @click="navigateToProject"
       @keydown.enter.prevent="navigateToProject"
       @keydown.space.prevent="navigateToProject"
@@ -107,13 +100,44 @@ onUnmounted(() => {
       </div>
 
       <div class="stack-card-body">
-        <div class="stack-card-info">
-          <p class="stack-card-description">{{ props.preview.description }}</p>
-        </div>
+        <p class="stack-card-description">{{ props.preview.description }}</p>
 
-        <div class="stack-card-media">
-          <div ref="mediaInnerRef" class="stack-card-media-inner">
-            <img :src="props.preview.thumbnail" :alt="props.preview.title" class="stack-card-image" />
+        <div v-if="hasMeta" class="stack-card-meta">
+          <div class="stack-card-skills">
+            <span
+              v-for="skill in (props.skills ?? [])"
+              :key="skill"
+              class="stack-card-chip"
+              :style="{
+                backgroundColor: palette.chipBg,
+                borderColor: palette.chipBorder,
+                color: palette.chipText,
+              }"
+            >
+              {{ tagLabels[skill] }}
+            </span>
+          </div>
+          <div class="stack-card-links">
+            <Link
+              v-if="props.liveUrl"
+              :href="props.liveUrl"
+              external
+              class="stack-card-link"
+            >
+              <Button renderAs="div" size="sm" variant="accent" data-hoversound="hover">
+                {{ t("live-view") }}
+              </Button>
+            </Link>
+            <Link
+              v-if="props.sourceUrl"
+              :href="props.sourceUrl"
+              external
+              class="stack-card-link"
+            >
+              <Button renderAs="div" size="sm" variant="border" data-hoversound="hover">
+                {{ t("source-code") }}
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
@@ -123,7 +147,6 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .stack-slot {
-  --projects-slot-top: calc(var(--height-header) + clamp(64px, 6.2vw, 90px));
   min-height: calc(84svh - var(--projects-slot-top));
   display: flex;
   align-items: flex-start;
@@ -137,6 +160,12 @@ onUnmounted(() => {
     height: calc(100svh - var(--projects-slot-top));
     min-height: 500px;
     padding: var(--space-sm) var(--space-outer) var(--space-lg);
+  }
+
+  // Desktop split stage: cards pin to the right side of the page.
+  @include mixins.mq("lg") {
+    height: calc(100svh - var(--projects-slot-top));
+    justify-content: flex-end;
   }
 }
 
@@ -174,9 +203,21 @@ onUnmounted(() => {
     top: calc(var(--stack-index, 0) * 16px);
   }
 
+  // Compact desktop work-stage card: right-aligned, ~280-340px tall.
   @include mixins.mq("lg") {
-    width: 92%;
-    height: clamp(410px, 60svh, 590px);
+    width: 100%;
+    max-width: 680px;
+    height: clamp(280px, 30svh, 340px);
+    padding: var(--space-md) var(--space-lg);
+    top: calc(var(--stack-index, 0) * 14px);
+    box-shadow: 0 12px 28px rgba(21, 28, 40, 0.10);
+  }
+
+  @include mixins.hover {
+    &:hover {
+      transform: translatey(-2px);
+      border-color: color-mix(in srgb, var(--color-beige-700) 70%, #263c70);
+    }
   }
 
   &-header {
@@ -209,19 +250,19 @@ onUnmounted(() => {
 
   &-title {
     font-family: var(--font-sans);
-    font-size: clamp(22px, 4.5vw, 34px);
+    font-size: clamp(20px, 4vw, 28px);
     font-weight: 800;
     letter-spacing: -0.015em;
     line-height: 1.15;
 
     @include mixins.mq("md") {
-      font-size: clamp(28px, 2.6vw, 40px);
+      font-size: clamp(24px, 2.6vw, 34px);
     }
   }
 
   &-body {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     flex: 1;
     min-height: 0;
     margin-top: var(--space-md);
@@ -234,62 +275,63 @@ onUnmounted(() => {
     }
   }
 
-  &-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: var(--space-md);
-
-    @include mixins.mq("md") {
-      width: 42%;
-      justify-content: center;
-      padding: var(--space-sm) 0;
-    }
-  }
-
   &-description {
+    font-family: var(--font-body);
     font-size: var(--font-size-lg);
     line-height: 1.45;
     color: var(--card-muted);
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 
     @include mixins.mq("md") {
-      font-size: clamp(20px, 1.65vw, 24px);
+      font-size: clamp(17px, 1.5vw, 20px);
       line-height: 1.5;
     }
   }
 
-  &-media {
-    position: relative;
-    width: 100%;
-    height: 190px;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    display: block;
-    flex-shrink: 0;
+  &-meta {
+    margin-top: var(--space-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
 
-    @include mixins.mq("sm") {
-      height: 230px;
+    @include mixins.mq("lg") {
+      display: none;
     }
 
-    @include mixins.mq("md") {
-      width: 58%;
-      height: 100%;
-      flex-shrink: 1;
+    &-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
     }
 
-    &-inner {
-      width: 100%;
-      height: 100%;
-      will-change: transform;
+    &-links {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    &-link {
+      flex: 1;
+      max-width: 160px;
     }
   }
 
-  &-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .stack-card-chip {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 var(--space-sm);
+    border: 1px solid;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
   }
 }
 </style>
