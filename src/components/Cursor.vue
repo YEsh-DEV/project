@@ -8,33 +8,11 @@ import { raycast } from "../three/utils/raycast";
 
 type CursorMode = "default" | "circle-black" | "circle-white" | "arrow" | "arrow-external";
 
-interface SpringState {
-  x: number;
-  v: number;
-}
-
-const CORNER_ANGLES = [0, 90, 180, 270];
-const QUARTER = Math.PI / 2;
 const TARGET_SELECTOR = "[data-cursor-target], .cursor-target";
-const TARGET_CORNER_SIZE = 16;
-const TARGET_THICKNESS = 3;
-const TARGET_PADDING = 8;
-const TARGET_HOVER_DURATION = 0.2;
-
-const springStep = (state: SpringState, goal: number, stiffness: number, damping: number, dt: number) => {
-  const steps = 2;
-  const h = dt / steps;
-  for (let i = 0; i < steps; i++) {
-    state.v += (stiffness * (goal - state.x) - damping * state.v) * h;
-    state.x += state.v * h;
-  }
-};
 
 const dotRef = ref<HTMLElement | null>(null);
 const ringRef = ref<HTMLElement | null>(null);
-const targetLayerRef = ref<HTMLElement | null>(null);
-const targetLabelRef = ref<HTMLElement | null>(null);
-const targetCornerRefs = ref<(HTMLElement | null)[]>([]);
+const projectBadgeRef = ref<HTMLElement | null>(null);
 
 const isInViewport = ref(false);
 const isPressed = ref(false);
@@ -52,29 +30,13 @@ let ringY = 0;
 let prefersReducedMotion = false;
 let finePointerMq: MediaQueryList | null = null;
 
-let lockedTarget: HTMLElement | null = null;
-let targetRadius = 0;
-let targetQuarter = 0;
-let targetLabelText = "";
-let lastFrameTime = 0;
-
-const tCenterX: SpringState = { x: 0, v: 0 };
-const tCenterY: SpringState = { x: 0, v: 0 };
-const tHalfW: SpringState = { x: 18, v: 0 };
-const tHalfH: SpringState = { x: 18, v: 0 };
-const tRadius: SpringState = { x: 4, v: 0 };
-const tTurn: SpringState = { x: 0, v: 0 };
-const tLock: SpringState = { x: 0, v: 0 };
-const tPress: SpringState = { x: 0, v: 0 };
-
-const setCornerRef = (el: unknown, idx: number) => {
-  targetCornerRefs.value[idx] = el instanceof HTMLElement ? el : null;
-};
-
 const checkCursorContext = (
   element: Element | null,
-): { mode: CursorMode; light: boolean; target: HTMLElement | null } => {
-  const target = (element?.closest?.(TARGET_SELECTOR) as HTMLElement | null) ?? null;
+): { mode: CursorMode; light: boolean; target: boolean } => {
+  const rawTarget = element?.closest?.(TARGET_SELECTOR) ?? null;
+  const onSecondaryLink = Boolean(element?.closest?.("a"));
+  const target = Boolean(rawTarget && !onSecondaryLink);
+
   let current: Element | null = element;
   let mode: CursorMode = "default";
   let light = false;
@@ -114,43 +76,7 @@ const checkCursorContext = (
   return { mode, light, target };
 };
 
-const lockTarget = (next: HTMLElement | null) => {
-  if (next === lockedTarget) return;
-  const wasNull = lockedTarget === null;
-  lockedTarget = next;
-  hasTarget.value = next !== null;
-
-  if (next) {
-    if (wasNull) {
-      // Seed target springs from the current dot location so corners burst outward smoothly from cursor
-      tCenterX.x = dotX;
-      tCenterY.x = dotY;
-      tCenterX.v = 0;
-      tCenterY.v = 0;
-      tHalfW.x = 18;
-      tHalfH.x = 18;
-      tHalfW.v = 0;
-      tHalfH.v = 0;
-      tTurn.x = -0.35;
-      tTurn.v = 0;
-    }
-    targetQuarter = Math.round(tTurn.x / QUARTER);
-    targetRadius = parseFloat(getComputedStyle(next).borderTopLeftRadius) || 0;
-    targetLabelText = next.getAttribute("data-cursor-label") || "";
-  } else {
-    targetLabelText = "";
-  }
-};
-
 const tick = () => {
-  const now = performance.now();
-  const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 1 / 60;
-  lastFrameTime = now;
-
-  if (lockedTarget && !lockedTarget.isConnected) {
-    lockTarget(null);
-  }
-
   const hoveringBox = raycast.getHoveringBox();
   activeMode.value = hoveringBox ? "circle-black" : detectedMode.value;
 
@@ -166,120 +92,32 @@ const tick = () => {
   const dy = pointerY - ringY;
   const velocity = prefersReducedMotion ? 0 : Math.min(Math.hypot(dx, dy) * 0.012, 0.28);
   const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  const pressScale = isPressed.value ? 0.86 : 1;
 
-  // TargetCursor corner spring kinematics (inspired by React Bits TargetCursor)
-  const rect = lockedTarget && isInViewport.value ? lockedTarget.getBoundingClientRect() : null;
-  const locked = Boolean(rect && isInViewport.value);
-  const snapW = 4.6 / TARGET_HOVER_DURATION;
-  const snapK = snapW * snapW;
-  const snapC = 2 * 0.62 * snapW;
+  const locked = hasTarget.value && isInViewport.value;
 
-  springStep(tLock, locked ? 1 : 0, snapK, 2 * snapW, dt);
-  springStep(tPress, isPressed.value ? 1 : 0, 900, 40, dt);
-
-  let goalX = dotX;
-  let goalY = dotY;
-  let goalW = 16;
-  let goalH = 16;
-  let goalR = 4;
-
-  if (rect && locked) {
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const lean = prefersReducedMotion ? 0 : 0.05;
-    goalX = cx + (pointerX - cx) * lean;
-    goalY = cy + (pointerY - cy) * lean;
-    const odd = Math.abs(targetQuarter) % 2 === 1;
-    const w = rect.width / 2 + TARGET_PADDING;
-    const h = rect.height / 2 + TARGET_PADDING;
-    goalW = odd ? h : w;
-    goalH = odd ? w : h;
-    goalR = Math.min(targetRadius + TARGET_PADDING, TARGET_CORNER_SIZE);
-  }
-
-  const followK = locked ? snapK : 2200;
-  const followC = locked ? snapC : 2 * Math.sqrt(2200);
-  if (prefersReducedMotion && locked) {
-    tCenterX.x = goalX;
-    tCenterY.x = goalY;
-    tHalfW.x = goalW;
-    tHalfH.x = goalH;
-    tRadius.x = goalR;
-    tTurn.x = targetQuarter * QUARTER;
-  } else {
-    springStep(tCenterX, goalX, followK, followC, dt);
-    springStep(tCenterY, goalY, followK, followC, dt);
-    springStep(tHalfW, goalW, snapK, snapC, dt);
-    springStep(tHalfH, goalH, snapK, snapC, dt);
-    springStep(tRadius, goalR, snapK, 2 * snapW, dt);
-    springStep(tTurn, locked ? targetQuarter * QUARTER : 0, snapK, snapC, dt);
-  }
-
-  // Precision center dot
   if (dotRef.value) {
-    const pressScale = 1 - tPress.x * 0.35;
-    const isArrowOrb = !locked && (activeMode.value === "arrow" || activeMode.value === "arrow-external");
-    const hideDot = isArrowOrb ? 0 : 1;
-    dotRef.value.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) scale(${pressScale * hideDot})`;
-    dotRef.value.style.opacity = isInViewport.value ? String(hideDot) : "0";
+    const isArrowOrb = activeMode.value === "arrow" || activeMode.value === "arrow-external";
+    const showDot = isInViewport.value && !locked && !isArrowOrb ? 1 : 0;
+    dotRef.value.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) scale(${pressScale})`;
+    dotRef.value.style.opacity = String(showDot);
   }
 
-  // Roaming orbital halo (fades out cleanly while TargetCursor brackets lock onto a card)
   if (ringRef.value) {
-    const pressScale = 1 - tPress.x * 0.14;
     const isOrb = activeMode.value === "arrow" || activeMode.value === "arrow-external";
     const sx = (isOrb ? 1 : 1 + velocity) * pressScale;
     const sy = (isOrb ? 1 : 1 - velocity * 0.38) * pressScale;
     const rot = isOrb || velocity < 0.015 ? 0 : angle;
-    const ringVisibility = isInViewport.value ? Math.max(0, 1 - tLock.x * 1.4) : 0;
+    const ringOpacity = isInViewport.value && !locked ? 1 : 0;
 
     ringRef.value.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) rotate(${rot}deg) scale(${sx}, ${sy})`;
-    ringRef.value.style.opacity = ringVisibility.toFixed(3);
+    ringRef.value.style.opacity = String(ringOpacity);
   }
 
-  // TargetCursor 4 snapping brackets + optional label
-  if (targetLayerRef.value) {
-    const squeeze = 1 - tPress.x * 0.04;
-    const cos = Math.cos(tTurn.x);
-    const sin = Math.sin(tTurn.x);
-    const hw = Math.max(0, tHalfW.x) * squeeze;
-    const hh = Math.max(0, tHalfH.x) * squeeze;
-    const localCorners: readonly [number, number][] = [
-      [-hw, -hh],
-      [hw, -hh],
-      [hw, hh],
-      [-hw, hh],
-    ];
-    const cornerRadius = Math.max(0, Math.min(tRadius.x, TARGET_CORNER_SIZE));
-    const degrees = (tTurn.x * 180) / Math.PI;
-    let minLeft = Infinity;
-    let minTop = Infinity;
-
-    targetCornerRefs.value.forEach((corner, i) => {
-      if (!corner) return;
-      const [lx, ly] = localCorners[i]!;
-      const x = tCenterX.x + lx * cos - ly * sin;
-      const y = tCenterY.x + lx * sin + ly * cos;
-      minLeft = Math.min(minLeft, x);
-      minTop = Math.min(minTop, y);
-      corner.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${(CORNER_ANGLES[i]! + degrees).toFixed(2)}deg)`;
-      corner.style.width = `${TARGET_CORNER_SIZE}px`;
-      corner.style.height = `${TARGET_CORNER_SIZE}px`;
-      corner.style.borderWidth = `${TARGET_THICKNESS}px 0 0 ${TARGET_THICKNESS}px`;
-      corner.style.borderTopLeftRadius = `${cornerRadius.toFixed(2)}px`;
-    });
-
-    const targetOpacity = isInViewport.value ? Math.max(0, Math.min(1, tLock.x)) : 0;
-    targetLayerRef.value.style.opacity = targetOpacity.toFixed(3);
-
-    if (targetLabelRef.value) {
-      const shown = targetLabelText && locked ? Math.max(0, Math.min(1, tLock.x)) : 0;
-      if (targetLabelText && targetLabelRef.value.textContent !== targetLabelText) {
-        targetLabelRef.value.textContent = targetLabelText;
-      }
-      targetLabelRef.value.style.transform = `translate3d(${minLeft.toFixed(2)}px, ${(minTop - 10).toFixed(2)}px, 0) translateY(-100%) translateY(${((1 - shown) * 4).toFixed(2)}px)`;
-      targetLabelRef.value.style.opacity = shown.toFixed(3);
-    }
+  if (projectBadgeRef.value) {
+    const badgeScale = locked ? pressScale : 0.65;
+    projectBadgeRef.value.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${badgeScale})`;
+    projectBadgeRef.value.style.opacity = locked ? "1" : "0";
   }
 };
 
@@ -287,7 +125,7 @@ const syncFromPoint = (targetEl: Element | null) => {
   const ctx = checkCursorContext(targetEl);
   detectedMode.value = ctx.mode;
   isLightSurface.value = ctx.light;
-  lockTarget(ctx.target);
+  hasTarget.value = ctx.target;
 };
 
 const handlePointerMove = (e: PointerEvent) => {
@@ -306,14 +144,13 @@ const handlePointerMove = (e: PointerEvent) => {
 
 const handleScroll = () => {
   if (!isInViewport.value) return;
-  const el = document.elementFromPoint(pointerX, pointerY);
-  syncFromPoint(el);
+  syncFromPoint(document.elementFromPoint(pointerX, pointerY));
 };
 
 const handleMouseLeave = () => {
   isInViewport.value = false;
   isPressed.value = false;
-  lockTarget(null);
+  hasTarget.value = false;
 };
 
 const handlePointerDown = (e: PointerEvent) => {
@@ -341,14 +178,8 @@ onMounted(() => {
 
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
-  pointerX = cx;
-  pointerY = cy;
-  dotX = cx;
-  dotY = cy;
-  ringX = cx;
-  ringY = cy;
-  tCenterX.x = cx;
-  tCenterY.x = cy;
+  pointerX = dotX = ringX = cx;
+  pointerY = dotY = ringY = cy;
 
   window.addEventListener("pointermove", handlePointerMove, { passive: true });
   window.addEventListener("pointerdown", handlePointerDown, { passive: true });
@@ -364,7 +195,7 @@ watch(
   () => {
     detectedMode.value = "default";
     activeMode.value = "default";
-    lockTarget(null);
+    hasTarget.value = false;
   },
 );
 
@@ -387,19 +218,23 @@ onUnmounted(() => {
     :class="{ [`project-${projectId}`]: projectId !== null }"
     aria-hidden="true"
   >
-    <!-- React Bits TargetCursor 4 corner brackets + optional badge -->
+    <!-- Circular spinning "VIEW PROJECT" cursor badge on project cards -->
     <div
-      ref="targetLayerRef"
-      class="target-cursor"
-      :class="{ 'target-cursor-light': isLightSurface }"
+      ref="projectBadgeRef"
+      class="cursor-project-badge"
+      :class="{ 'cursor-project-badge-light': isLightSurface }"
     >
-      <div
-        v-for="(angle, i) in CORNER_ANGLES"
-        :key="angle"
-        :ref="(el) => setCornerRef(el, i)"
-        class="target-cursor-corner"
-      />
-      <div ref="targetLabelRef" class="target-cursor-label"></div>
+      <svg class="cursor-badge-spin" viewBox="0 0 100 100" width="96" height="96">
+        <defs>
+          <path id="main-cursor-circle-path" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
+        </defs>
+        <text class="cursor-badge-text">
+          <textPath href="#main-cursor-circle-path" startOffset="0%">
+            VIEW PROJECT · VIEW PROJECT ·
+          </textPath>
+        </text>
+      </svg>
+      <span class="cursor-badge-arrow">↗</span>
     </div>
 
     <!-- Default roaming orbital halo & arrow orb -->
@@ -442,50 +277,69 @@ onUnmounted(() => {
   }
 }
 
-.target-cursor {
-  --tc-color: #263c70;
-  --tc-badge-bg: #263c70;
-  --tc-badge-text: #ffffff;
+.cursor-project-badge {
+  --cb-bg: #263c70;
+  --cb-fg: #ffffff;
+  --cb-border: #151c28;
   position: fixed;
-  inset: 0;
-  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background-color: var(--cb-bg);
+  border: 1.5px solid var(--cb-border);
+  box-shadow: 0 10px 26px -8px rgba(21, 28, 40, 0.45);
+  display: grid;
+  place-items: center;
   opacity: 0;
-  will-change: opacity;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
 
   &-light {
-    --tc-color: #81bdd8;
-    --tc-badge-bg: #e2e9f0;
-    --tc-badge-text: #151c28;
+    --cb-bg: #81bdd8;
+    --cb-fg: #151c28;
+    --cb-border: #ffffff;
   }
+}
 
-  &-corner {
-    position: absolute;
-    top: 0;
-    left: 0;
-    box-sizing: border-box;
-    border-style: solid;
-    border-color: var(--tc-color);
-    transform-origin: 0 0;
-    will-change: transform;
-    filter: drop-shadow(0 2px 6px rgba(21, 28, 40, 0.16));
+.cursor-badge-spin {
+  width: 96px;
+  height: 96px;
+  animation: cursor-badge-rotate 9s linear infinite;
+}
+
+.cursor-badge-text {
+  font-family: "JetBrains Mono", var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  fill: var(--cb-fg);
+  text-transform: uppercase;
+}
+
+.cursor-badge-arrow {
+  position: absolute;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cb-fg);
+  line-height: 1;
+}
+
+@keyframes cursor-badge-rotate {
+  from {
+    transform: rotate(0deg);
   }
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-  &-label {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--tc-badge-bg);
-    color: var(--tc-badge-text);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.1;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px -8px rgba(21, 28, 40, 0.35);
-    opacity: 0;
-    will-change: transform, opacity;
+@media (prefers-reduced-motion: reduce) {
+  .cursor-badge-spin {
+    animation: none;
   }
 }
 
