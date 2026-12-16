@@ -7,7 +7,6 @@ import NextProject from "./NextProject.vue";
 import { locale } from "../../../i18n/store";
 import { previews } from "../../../content/projects/previews";
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
-import ResumeStats from "../../resume/components/ResumeStats.vue";
 
 import type { ProjectContent, ProjectPreview } from "../../../content/types";
 
@@ -102,8 +101,6 @@ onUnmounted(() => {
         >
           <ProjectComponent :type="component.type" :props="component.props" :index="index" />
         </div>
-
-        <ResumeStats v-if="isResume" />
       </div>
     </div>
     <div v-if="nextProject" class="grid project-content-next-project-grid">
