@@ -107,11 +107,11 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
 };
 
 const SERVICES_EN = [
-  { name: "Python & Machine Learning" },
-  { name: "Data Science & Analytics" },
-  { name: "Full-Stack Web Dev" },
-  { name: "Cloud & Infrastructure" },
-  { name: "RAG & AI Agents" },
+  { name: "Java & Spring Boot Systems" },
+  { name: "Distributed Ledgers & Kafka" },
+  { name: "RAG, GraphRAG & Voice AI" },
+  { name: "Edge CV & ONNX Inference" },
+  { name: "FastAPI, Docker & AWS" },
 ] as const satisfies { name: string }[];
 
 const SERVICES_DE = [
