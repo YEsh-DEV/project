@@ -249,18 +249,17 @@ const classNames = computed(() => {
       </ButtonRound>
     </div>
     <div class="header-right">
-      <button
+      <a
         v-if="!isResume"
-        type="button"
-        @click="router.push('/resume')"
+        href="/resume"
         class="header-resume-btn"
         :class="{ 'header-resume-btn-dark': isDarkTheme }"
         data-cursor="circle-white"
         data-sound="click"
         data-hoversound="hover"
       >
-        Resume &amp; Stats
-      </button>
+        Resume
+      </a>
       <SoundsToggle class="header-sounds-toggle" :isDarkTheme="isDarkTheme" v-if="isFeatureEnabled('sounds')" />
     </div>
   </header>
