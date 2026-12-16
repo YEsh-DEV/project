@@ -17,6 +17,7 @@ import { useAgent } from "../../../composables/useAgent";
 import { projectId, projectVisible } from "../../../composables/useRouteObserver";
 import { isTransitioning } from "../../../composables/useProjectTransition";
 import { renderer } from "../../../three/core/renderer";
+import { lenis } from "../../../composables/useScroll";
 
 const introRef = ref<HTMLElement | null>(null);
 const stickyObserver = ref<IntersectionObserver | null>(null);
@@ -107,6 +108,9 @@ const handleProjectsLoaded = () => {
   projectsLoaded.value = true;
 };
 
+let pendingGoContact =
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("go") === "contact";
+
 watchEffect((onInvalidate) => {
   if (
     projectsLoaded.value &&
@@ -115,6 +119,25 @@ watchEffect((onInvalidate) => {
     !preloaderVisible.value
   ) {
     animations.init();
+
+    if (pendingGoContact) {
+      pendingGoContact = false;
+      window.history.replaceState(null, "", window.location.pathname || "/");
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      window.setTimeout(() => {
+        const contactEl = document.getElementById("contact");
+        if (!contactEl) return;
+        if (lenis.value) {
+          lenis.value.scrollTo(contactEl, {
+            duration: reduced ? 0 : 2.8,
+            immediate: reduced,
+            easing: (t: number) => 1 - Math.pow(1 - t, 3),
+          });
+        } else {
+          contactEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        }
+      }, 450);
+    }
   }
 
   onInvalidate(() => {
