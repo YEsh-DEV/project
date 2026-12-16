@@ -23,12 +23,24 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="shortcut icon" href="/logo.png" />
 
-  <meta name="theme-color" content="#d4dde6" />
+  <meta name="theme-color" content="#F4F0E6" />
+  <script>
+    (function () {
+      var p = window.location.pathname.replace(/\/$/, "");
+      if (p === "/resume" || p === "/project/streakon") {
+        var root = document.documentElement;
+        root.classList.add("resume-root");
+        var saved = null;
+        try { saved = localStorage.getItem("resume-theme"); } catch (e) {}
+        root.setAttribute("data-resume-theme", saved === "dark" ? "dark" : "light");
+      }
+    })();
+  </script>
 
   <style>
     /* Critical Preloader CSS to prevent FOUC */
@@ -108,6 +120,20 @@
       to {
         transform: rotate(360deg) scale(1);
       }
+    }
+
+    html.resume-root body {
+      background-color: #F4F0E6;
+      color: #141414;
+    }
+
+    html.resume-root[data-resume-theme="dark"] body {
+      background-color: #121212;
+      color: #F4F0E6;
+    }
+
+    html.resume-root .preloader {
+      display: none !important;
     }
 
     .preloader-hidden {
