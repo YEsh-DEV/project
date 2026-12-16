@@ -387,36 +387,53 @@ const classNames = computed(() => {
   }
 
   &-resume-btn {
-    border: none;
-    font-family: var(--font-sans);
+    border: 1.5px solid #151c28;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.02em;
+    font-size: 14px;
+    letter-spacing: -0.01em;
     text-decoration: none;
-    padding: 6px 14px;
-    border-radius: 20px;
+    padding: 7px 14px;
+    border-radius: 2px;
     background-color: #263c70;
     color: #ffffff;
-    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+    box-shadow: 4px 4px 0 #151c28;
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
     pointer-events: auto;
 
     @include mixins.mq("sm") {
-      font-size: 17px;
-      padding: 7px 18px;
+      font-size: 15px;
+      padding: 8px 18px;
     }
 
     &:hover {
-      background-color: var(--color-black-400);
-      color: var(--color-white-400);
+      transform: translate(-2px, -2px);
+      background-color: #0086bb;
+      box-shadow: 6px 6px 0 #151c28;
+    }
+
+    &:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #151c28;
     }
 
     &-dark {
-      background-color: var(--color-white-400);
-      color: #263c70;
+      background-color: #81bdd8;
+      color: #151c28;
+      border-color: #ffffff;
+      box-shadow: 4px 4px 0 #ffffff;
 
       &:hover {
-        background-color: var(--color-beige-500);
-        color: #162547;
+        background-color: #e1f5ff;
+        color: #151c28;
+        box-shadow: 6px 6px 0 #ffffff;
+      }
+
+      &:active {
+        box-shadow: 2px 2px 0 #ffffff;
       }
     }
   }
